@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-export const SITE_URL = 'https://evora-site.vercel.app';
+export const SITE_URL = 'https://evora-akilli-ev.vercel.app';
 
 const ROUTE_PAIRS = [
   ['/', '/en/'],

@@ -1,0 +1,26 @@
+# Evora — Smart Home System (Akıllı Ev Sistemi)
+
+> Welcome Home • Hoş Geldin Eve. Evora is a calm, wire-free smart home system controlled from a single mobile app, designed to install in around 10 minutes with no technician required.
+
+## Languages & Site Structure
+- Turkish (default): `/`
+- English: `/en/`
+
+## Key Pages
+- Home: `/` (TR), `/en/` (EN) — Overview of the Evora ecosystem, interactive living room light switch demo, 3-step setup, mobile app showcase, and sample customer testimonials.
+- Products: `/urunler/` (TR), `/en/products/` (EN) — Filterable catalog of all 5 Evora devices plus the Evora Starter Pack (`Evora Başlangıç Paketi`, 20% bundle savings).
+- How It Works: `/nasil-calisir/` (TR), `/en/how-it-works/` (EN) — 3-step wire-free setup guide (Place, Pair via QR code, Create Scene), mobile app features, and Frequently Asked Questions (`#sss` / `#faq`).
+- Contact: `/iletisim/` (TR), `/en/contact/` (EN) — Front-end demo contact form and placeholder contact details (`info@evora.com`, `+90 212 000 00 00`, Istanbul, Turkey).
+
+## Products
+- **Akıllı Işık (Smart Light)** — `/urunler/akilli-isik/` | `/en/products/akilli-isik/` — ₺499. E27 smart LED bulb with 16M colors, scenes, scheduling, and voice control.
+- **Akıllı Kamera (Smart Camera)** — `/urunler/akilli-kamera/` | `/en/products/akilli-kamera/` — ₺1.299. 2K HDR video, night vision, two-way audio, privacy shutter, end-to-end encryption.
+- **Termostat (Smart Thermostat)** — `/urunler/termostat/` | `/en/products/termostat/` — ₺1.499. Precision room climate control with weekly schedules for up to 20% energy savings.
+- **Akıllı Priz (Smart Plug)** — `/urunler/akilli-priz/` | `/en/products/akilli-priz/` — ₺349. Remote switching, timers, 16A overload protection, and live energy monitoring.
+- **Akıllı Kilit (Smart Lock)** — `/urunler/akilli-kilit/` | `/en/products/akilli-kilit/` — ₺1.899. Tool-free interior door mount, phone unlock, auto-lock, and temporary guest keys.
+- **Evora Başlangıç Paketi (Starter Pack)** — ₺3.999 (regular ₺4.999). All 5 devices, app, and setup guidance.
+
+## Key Facts
+- Average installation time: 10 minutes, tool-free and cable-free.
+- Warranty & returns: 2-year warranty, 30-day return guarantee, free initial setup guidance.
+- Note: Testimonials, ratings, store links, cart toast, and contact form are front-end demonstration content.

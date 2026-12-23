@@ -2,7 +2,7 @@ export type Lang = 'tr' | 'en';
 
 export type PageKey = 'home' | 'products' | 'productDetail' | 'howItWorks' | 'contact' | 'notFound';
 
-export const SITE_URL = (import.meta.env.SITE ?? 'https://evora-site.vercel.app').replace(/\/$/, '');
+export const SITE_URL = (import.meta.env.SITE ?? 'https://evora-akilli-ev.vercel.app').replace(/\/$/, '');
 
 export const PRODUCT_SLUGS = [
   'akilli-isik',

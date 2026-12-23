@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://evora-akilli-ev.vercel.app/sitemap-index.xml
