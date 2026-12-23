@@ -1,0 +1,66 @@
+---
+import {
+  getAbsoluteUrl,
+  getAlternateUrl,
+  getDict,
+  getLocalizedPath,
+  type Lang,
+  type PageKey,
+  type ProductSlug,
+} from '../i18n';
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  title: string;
+  description: string;
+  slug?: ProductSlug;
+  noindex?: boolean;
+}
+
+const { lang, page, title, description, slug, noindex = false } = Astro.props;
+const t = getDict(lang);
+
+const currentPath = getLocalizedPath(page, lang, slug);
+const canonicalUrl = getAbsoluteUrl(currentPath);
+const trUrl = getAbsoluteUrl(getAlternateUrl(page, 'tr', slug));
+const enUrl = getAbsoluteUrl(getAlternateUrl(page, 'en', slug));
+const ogImageUrl = getAbsoluteUrl('/og-image.jpg');
+const is404 = page === 'notFound';
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="theme-color" content="#3DBE9A" />
+{noindex && <meta name="robots" content="noindex, follow" />}
+
+{!is404 && <link rel="canonical" href={canonicalUrl} />}
+{
+  !is404 && (
+    <>
+      <link rel="alternate" hreflang="tr" href={trUrl} />
+      <link rel="alternate" hreflang="en" href={enUrl} />
+      <link rel="alternate" hreflang="x-default" href={trUrl} />
+    </>
+  )
+}
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+<!-- Open Graph -->
+<meta property="og:type" content={page === 'productDetail' ? 'product' : 'website'} />
+<meta property="og:site_name" content={t.siteName} />
+<meta property="og:locale" content={t.locale} />
+<meta property="og:locale:alternate" content={lang === 'tr' ? 'en_US' : 'tr_TR'} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{!is404 && <meta property="og:url" content={canonicalUrl} />}
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />

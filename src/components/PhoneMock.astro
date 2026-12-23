@@ -1,0 +1,414 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  greeting: string;
+  status: string;
+  rooms: string[];
+  lightLabel: string;
+  tempLabel: string;
+  lockLabel: string;
+  cameraLabel: string;
+  liveBadge: string;
+  notifTitle: string;
+  notifTime: string;
+}
+
+const {
+  greeting,
+  status,
+  rooms,
+  lightLabel,
+  tempLabel,
+  lockLabel,
+  cameraLabel,
+  liveBadge,
+  notifTitle,
+  notifTime,
+} = Astro.props;
+---
+
+<div class="phone-stage" aria-hidden="true">
+  <div class="phone-glow"></div>
+
+  <div class="phone-frame">
+    <div class="phone-screen">
+      <div class="phone-statusbar">
+        <span>9:41</span>
+      </div>
+
+      <div class="phone-head">
+        <p class="phone-head__greeting">{greeting}</p>
+        <p class="phone-head__status">{status}</p>
+      </div>
+
+      <div class="phone-rooms">
+        {
+          rooms.map((room, i) => (
+            <span class={`phone-room ${i === 0 ? 'is-active' : ''}`}>{room}</span>
+          ))
+        }
+      </div>
+
+      <div class="phone-light-box">
+        <div class="phone-light-box__top">
+          <span class="phone-mini-icon">
+            <Icon name="lightbulb" size={14} />
+          </span>
+          <span class="phone-light-box__name">{lightLabel}</span>
+          <span class="phone-toggle">
+            <span class="phone-toggle__dot"></span>
+          </span>
+        </div>
+        <div class="phone-slider">
+          <span class="phone-slider__fill"></span>
+          <span class="phone-slider__thumb"></span>
+        </div>
+      </div>
+
+      <div class="phone-tiles">
+        <div class="phone-tile">
+          <Icon name="thermometer" size={16} />
+          <span class="phone-tile__val">{tempLabel}</span>
+        </div>
+        <div class="phone-tile">
+          <Icon name="lock" size={16} />
+          <span class="phone-tile__val">{lockLabel}</span>
+        </div>
+      </div>
+
+      <div class="phone-camera">
+        <span class="phone-mini-icon phone-mini-icon--ice">
+          <Icon name="camera" size={14} />
+        </span>
+        <span class="phone-camera__label">{cameraLabel}</span>
+        <span class="phone-live-badge">{liveBadge}</span>
+      </div>
+
+      <div class="phone-tabs">
+        <span class="phone-tab is-active">
+          <Icon name="house" size={16} />
+        </span>
+        <span class="phone-tab">
+          <Icon name="bell" size={16} />
+        </span>
+        <span class="phone-tab">
+          <Icon name="settings" size={16} />
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="phone-notif">
+    <span class="phone-notif__badge">
+      <Icon name="check" size={16} strokeWidth={2.5} />
+    </span>
+    <div class="phone-notif__copy">
+      <span class="phone-notif__title">{notifTitle}</span>
+      <span class="phone-notif__time">{notifTime}</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .phone-stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: 20px 16px 28px;
+  }
+
+  .phone-glow {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 217, 160, 0.72) 0%, rgba(255, 181, 71, 0.16) 52%, transparent 74%);
+    filter: blur(18px);
+    pointer-events: none;
+  }
+
+  .phone-frame {
+    position: relative;
+    z-index: 1;
+    width: 288px;
+    padding: 10px;
+    border-radius: 40px;
+    background-color: var(--color-navy);
+    box-shadow: var(--shadow-3);
+  }
+
+  @media (min-width: 768px) {
+    .phone-frame {
+      width: 306px;
+    }
+  }
+
+  .phone-screen {
+    border-radius: 31px;
+    background-color: #F8FBFA;
+    padding: 16px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--color-navy);
+  }
+
+  .phone-statusbar {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-navy);
+    padding-left: 4px;
+  }
+
+  .phone-head__greeting {
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .phone-head__status {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--color-gray);
+  }
+
+  .phone-rooms {
+    display: flex;
+    gap: 6px;
+  }
+
+  .phone-room {
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 600;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-line);
+    color: var(--color-gray);
+  }
+
+  .phone-room.is-active {
+    background-color: var(--color-mint);
+    border-color: var(--color-mint);
+    color: var(--color-navy);
+  }
+
+  .phone-light-box {
+    padding: 12px;
+    border-radius: 16px;
+    background-color: var(--color-white);
+    box-shadow: 0 2px 10px rgba(27, 42, 58, 0.05);
+  }
+
+  .phone-light-box__top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .phone-mini-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background-color: var(--color-mint-tint);
+    color: var(--color-navy);
+    flex-shrink: 0;
+  }
+
+  .phone-mini-icon--ice {
+    background-color: var(--color-ice);
+  }
+
+  .phone-light-box__name {
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: auto;
+  }
+
+  .phone-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 34px;
+    height: 20px;
+    padding: 2px;
+    border-radius: 99px;
+    background-color: var(--color-mint);
+  }
+
+  .phone-toggle__dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: var(--color-white);
+  }
+
+  .phone-slider {
+    position: relative;
+    margin-top: 12px;
+    height: 6px;
+    border-radius: 99px;
+    background-color: var(--color-ice);
+  }
+
+  .phone-slider__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 72%;
+    border-radius: 99px;
+    background-color: var(--color-amber);
+  }
+
+  .phone-slider__thumb {
+    position: absolute;
+    top: 50%;
+    left: 72%;
+    transform: translate(-50%, -50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--color-white);
+    border: 2px solid var(--color-amber);
+    box-shadow: 0 2px 4px rgba(27, 42, 58, 0.16);
+  }
+
+  .phone-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .phone-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 16px;
+    background-color: var(--color-white);
+    box-shadow: 0 2px 10px rgba(27, 42, 58, 0.05);
+  }
+
+  .phone-tile__val {
+    font-family: var(--font-heading);
+    font-size: 0.9375rem;
+    font-weight: 800;
+  }
+
+  .phone-camera {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background-color: var(--color-white);
+    box-shadow: 0 2px 10px rgba(27, 42, 58, 0.05);
+  }
+
+  .phone-camera__label {
+    font-size: 12px;
+    font-weight: 600;
+    margin-right: auto;
+  }
+
+  .phone-live-badge {
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-mint-tint);
+    color: var(--color-navy);
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .phone-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-top: 8px;
+    border-top: 1px solid rgba(207, 218, 216, 0.65);
+  }
+
+  .phone-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    color: var(--color-gray);
+  }
+
+  .phone-tab.is-active {
+    color: var(--color-navy);
+  }
+
+  .phone-tab.is-active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 10px;
+    right: 10px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--color-mint);
+  }
+
+  .phone-notif {
+    position: absolute;
+    left: 4px;
+    bottom: 62px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    border-radius: 16px;
+    background-color: var(--color-white);
+    box-shadow: var(--shadow-2);
+    border: 1px solid rgba(207, 218, 216, 0.5);
+  }
+
+  @media (min-width: 768px) {
+    .phone-notif {
+      left: 0;
+    }
+  }
+
+  .phone-notif__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--color-mint);
+    color: var(--color-navy);
+    flex-shrink: 0;
+  }
+
+  .phone-notif__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .phone-notif__title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-navy);
+    line-height: 1.2;
+  }
+
+  .phone-notif__time {
+    font-size: 11px;
+    color: var(--color-gray);
+  }
+</style>

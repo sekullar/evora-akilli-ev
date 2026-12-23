@@ -1,0 +1,178 @@
+---
+import Icon from './Icon.astro';
+import { getDict, getFaqAnchor, getLocalizedPath, type Lang } from '../i18n';
+import { getProductBySlug } from '../data/products';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getDict(lang);
+
+const footerProductSlugs = ['akilli-isik', 'akilli-kamera', 'termostat'] as const;
+const footerProducts = footerProductSlugs
+  .map((s) => getProductBySlug(s))
+  .filter((p) => Boolean(p));
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand-col">
+      <a href={getLocalizedPath('home', lang)} class="footer-brand" aria-label={`Evora — ${t.nav.home}`}>
+        <span class="footer-brand__mark" aria-hidden="true">
+          <Icon name="house" size={19} strokeWidth={2.2} />
+        </span>
+        <span class="footer-brand__name">Evora</span>
+      </a>
+      <p class="site-footer__slogan">{t.footer.slogan}</p>
+      <p class="site-footer__copy">{t.footer.copyright}</p>
+    </div>
+
+    <div class="site-footer__col">
+      <h2 class="site-footer__heading">{t.footer.colProducts}</h2>
+      <ul class="site-footer__list">
+        {
+          footerProducts.map((product) => (
+            <li>
+              <a href={getLocalizedPath('productDetail', lang, product!.slug)} class="site-footer__link">
+                {product!.name[lang]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="site-footer__col">
+      <h2 class="site-footer__heading">{t.footer.colCompany}</h2>
+      <ul class="site-footer__list">
+        <li>
+          <a href={getLocalizedPath('howItWorks', lang)} class="site-footer__link">
+            {t.nav.howItWorks}
+          </a>
+        </li>
+        <li>
+          <a href={getFaqAnchor(lang)} class="site-footer__link">
+            {t.footer.faqLink}
+          </a>
+        </li>
+        <li>
+          <a href={getLocalizedPath('contact', lang)} class="site-footer__link">
+            {t.nav.contact}
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="site-footer__col">
+      <h2 class="site-footer__heading">{t.footer.colContact}</h2>
+      <ul class="site-footer__list">
+        <li>
+          <a href={`mailto:${t.footer.email}`} class="site-footer__link">
+            {t.footer.email}
+          </a>
+        </li>
+        <li>
+          <a href="tel:+902120000000" class="site-footer__link">
+            {t.footer.phone}
+          </a>
+        </li>
+        <li>
+          <span class="site-footer__text">{t.footer.location}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background-color: var(--color-footer-dark);
+    color: rgba(255, 255, 255, 0.85);
+    padding-block: 52px 48px;
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  @media (min-width: 768px) {
+    .site-footer__grid {
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+      gap: 32px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .site-footer__grid {
+      grid-template-columns: 2.4fr 1fr 1fr 1fr;
+      gap: 40px;
+    }
+  }
+
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-white);
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .footer-brand__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background-color: var(--color-mint);
+    color: var(--color-navy);
+  }
+
+  .site-footer__slogan {
+    margin-top: 18px;
+    font-size: var(--text-sm);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .site-footer__copy {
+    margin-top: 14px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.56);
+  }
+
+  .site-footer__heading {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    font-weight: 600;
+    color: var(--color-white);
+    letter-spacing: 0;
+    margin-bottom: 14px;
+  }
+
+  .site-footer__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .site-footer__link,
+  .site-footer__text {
+    font-size: var(--text-sm);
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.72);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .site-footer__link:hover {
+    color: var(--color-white);
+    text-decoration: underline;
+  }
+</style>

@@ -1,0 +1,134 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from '../data/iconTypes';
+import type { VisualTheme } from '../data/products';
+
+interface Props {
+  theme: VisualTheme;
+  icon: IconName;
+  size?: 'card' | 'detail';
+  id?: string;
+}
+
+const { theme, icon, size = 'card', id } = Astro.props;
+const iconSize = size === 'detail' ? 42 : 34;
+---
+
+<div
+  id={id}
+  class={`visual-panel visual-panel--${theme} visual-panel--${size}`}
+  data-visual-panel
+  aria-hidden="true"
+>
+  <span class="visual-panel__glow" data-visual-glow></span>
+  <span class="visual-panel__dot visual-panel__dot--1"></span>
+  <span class="visual-panel__dot visual-panel__dot--2"></span>
+  <span class="visual-panel__dot visual-panel__dot--3"></span>
+  <span class="visual-panel__disc">
+    <Icon name={icon} size={iconSize} strokeWidth={1.9} />
+  </span>
+</div>
+
+<style>
+  .visual-panel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    transition: background var(--dur-mid) var(--ease-out);
+  }
+
+  .visual-panel--detail {
+    border-radius: var(--radius-card-lg);
+    aspect-ratio: 4 / 3.1;
+  }
+
+  .visual-panel--amber {
+    background: linear-gradient(145deg, var(--surface-amber-top) 0%, var(--surface-amber-bot) 100%);
+    --panel-glow: rgba(255, 181, 71, 0.55);
+  }
+
+  .visual-panel--sky {
+    background: linear-gradient(145deg, var(--surface-sky-top) 0%, var(--surface-sky-bot) 100%);
+    --panel-glow: rgba(74, 144, 217, 0.45);
+  }
+
+  .visual-panel--mint {
+    background: linear-gradient(145deg, var(--surface-mint-top) 0%, var(--surface-mint-bot) 100%);
+    --panel-glow: rgba(61, 190, 154, 0.48);
+  }
+
+  .visual-panel--peach {
+    background: linear-gradient(145deg, var(--surface-peach-top) 0%, var(--surface-peach-bot) 100%);
+    --panel-glow: rgba(255, 181, 71, 0.46);
+  }
+
+  .visual-panel[data-scene='dim'] {
+    background: linear-gradient(145deg, #243648 0%, #16222F 100%);
+    --panel-glow: rgba(255, 181, 71, 0.35);
+  }
+
+  .visual-panel__glow {
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--panel-glow-override, var(--panel-glow)) 0%, transparent 72%);
+    filter: blur(12px);
+    transition: background var(--dur-mid) var(--ease-out);
+  }
+
+  .visual-panel--detail .visual-panel__glow {
+    width: 280px;
+    height: 280px;
+  }
+
+  .visual-panel__disc {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background-color: var(--color-white);
+    color: var(--color-navy);
+    box-shadow: 0 10px 28px rgba(27, 42, 58, 0.1);
+  }
+
+  .visual-panel--detail .visual-panel__disc {
+    width: 124px;
+    height: 124px;
+  }
+
+  .visual-panel__dot {
+    position: absolute;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.78);
+  }
+
+  .visual-panel__dot--1 {
+    width: 16px;
+    height: 16px;
+    top: 18%;
+    left: 12%;
+  }
+
+  .visual-panel__dot--2 {
+    width: 8px;
+    height: 8px;
+    top: 16%;
+    right: 12%;
+  }
+
+  .visual-panel__dot--3 {
+    width: 12px;
+    height: 12px;
+    bottom: 18%;
+    right: 14%;
+  }
+</style>

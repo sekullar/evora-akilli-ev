@@ -1,0 +1,81 @@
+---
+import { getAlternateUrl, getDict, type Lang, type PageKey, type ProductSlug } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  slug?: ProductSlug;
+  size?: 'sm' | 'md';
+}
+
+const { lang, page, slug, size = 'sm' } = Astro.props;
+const t = getDict(lang);
+const trHref = getAlternateUrl(page, 'tr', slug);
+const enHref = getAlternateUrl(page, 'en', slug);
+---
+
+<div class={`lang-switch lang-switch--${size}`} role="group" aria-label={t.nav.languageLabel}>
+  <a
+    href={trHref}
+    hreflang="tr"
+    data-lang-choice="tr"
+    aria-current={lang === 'tr' ? 'page' : undefined}
+    aria-label={t.nav.switchToTr}
+    class={`lang-switch__item ${lang === 'tr' ? 'is-active' : ''}`}
+  >
+    TR
+  </a>
+  <a
+    href={enHref}
+    hreflang="en"
+    data-lang-choice="en"
+    aria-current={lang === 'en' ? 'page' : undefined}
+    aria-label={t.nav.switchToEn}
+    class={`lang-switch__item ${lang === 'en' ? 'is-active' : ''}`}
+  >
+    EN
+  </a>
+</div>
+
+<style>
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line);
+    background-color: var(--color-white);
+    gap: 2px;
+  }
+
+  .lang-switch__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 32px;
+    padding-inline: 10px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-gray);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .lang-switch--md .lang-switch__item {
+    min-width: 48px;
+    height: 38px;
+    font-size: 14px;
+  }
+
+  .lang-switch__item:hover {
+    color: var(--color-navy);
+  }
+
+  .lang-switch__item.is-active {
+    background-color: var(--color-mint-tint);
+    color: var(--color-navy);
+  }
+</style>

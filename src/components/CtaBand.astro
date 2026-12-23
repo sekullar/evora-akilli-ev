@@ -1,0 +1,24 @@
+---
+interface Props {
+  title: string;
+  subtitle: string;
+  buttonLabel: string;
+  href: string;
+}
+
+const { title, subtitle, buttonLabel, href } = Astro.props;
+---
+
+<section class="cta-band-wrap" data-reveal>
+  <div class="container">
+    <div class="cta-band">
+      <div class="cta-band__copy">
+        <h2 class="cta-band__title">{title}</h2>
+        <p class="cta-band__sub">{subtitle}</p>
+      </div>
+      <a href={href} class="btn btn--primary btn--lg cta-band__btn">
+        {buttonLabel}
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,102 @@
+---
+import Icon from './Icon.astro';
+
+interface FaqItem {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  items: FaqItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="faq-list">
+  {
+    items.map((item, idx) => (
+      <details class="faq-item" open={idx === 0}>
+        <summary class="faq-item__summary">
+          <span class="faq-item__q">{item.q}</span>
+          <span class="faq-item__chev" aria-hidden="true">
+            <Icon name="chevron-down" size={20} />
+          </span>
+        </summary>
+        <div class="faq-item__answer">
+          <p>{item.a}</p>
+        </div>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 960px;
+    margin-inline: auto;
+  }
+
+  .faq-item {
+    border-radius: 18px;
+    background-color: var(--color-white);
+    border: 1.5px solid rgba(207, 218, 216, 0.55);
+    box-shadow: var(--shadow-1);
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .faq-item[open] {
+    border-color: var(--color-mint);
+    box-shadow: 0 8px 22px rgba(27, 42, 58, 0.08);
+  }
+
+  .faq-item__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    cursor: pointer;
+    list-style: none;
+    min-height: 60px;
+  }
+
+  .faq-item__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__q {
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    font-weight: 700;
+    color: var(--color-navy);
+  }
+
+  .faq-item__chev {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: var(--color-navy);
+    flex-shrink: 0;
+    transition: transform var(--dur-mid) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-item__chev {
+    transform: rotate(180deg);
+  }
+
+  .faq-item__answer {
+    padding: 0 24px 22px;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-gray);
+  }
+</style>

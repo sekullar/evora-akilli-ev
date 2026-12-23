@@ -1,0 +1,69 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from '../data/iconTypes';
+
+interface Props {
+  href: string;
+  icon: IconName;
+  title: string;
+  description: string;
+  ctaLabel: string;
+}
+
+const { href, icon, title, description, ctaLabel } = Astro.props;
+---
+
+<a href={href} class="feature-card card-hover">
+  <span class="icon-tile" aria-hidden="true">
+    <Icon name={icon} size={22} />
+  </span>
+  <h3 class="feature-card__title">{title}</h3>
+  <p class="feature-card__desc">{description}</p>
+  <span class="feature-card__link">
+    <span>{ctaLabel}</span>
+    <span aria-hidden="true">→</span>
+  </span>
+</a>
+
+<style>
+  .feature-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 22px 20px;
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+    border: 1px solid rgba(207, 218, 216, 0.55);
+    box-shadow: var(--shadow-1);
+    color: var(--color-navy);
+  }
+
+  .feature-card__title {
+    margin-top: 18px;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    font-weight: 700;
+  }
+
+  .feature-card__desc {
+    margin-top: 8px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--color-gray);
+    flex: 1;
+  }
+
+  .feature-card__link {
+    margin-top: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-link);
+  }
+
+  .feature-card:hover .feature-card__link {
+    text-decoration: underline;
+  }
+</style>

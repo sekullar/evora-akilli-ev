@@ -1,0 +1,99 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  quote: string;
+  initials: string;
+  name: string;
+  city: string;
+  ratingAria: string;
+}
+
+const { quote, initials, name, city, ratingAria } = Astro.props;
+---
+
+<article class="testimonial-card card-hover">
+  <div class="testimonial-card__stars" role="img" aria-label={ratingAria}>
+    {
+      Array.from({ length: 5 }).map(() => (
+        <span class="testimonial-card__star" aria-hidden="true">
+          <Icon name="star" size={16} strokeWidth={2} />
+        </span>
+      ))
+    }
+  </div>
+  <blockquote class="testimonial-card__quote">{quote}</blockquote>
+  <div class="testimonial-card__author">
+    <span class="testimonial-card__avatar" aria-hidden="true">{initials}</span>
+    <div class="testimonial-card__meta">
+      <span class="testimonial-card__name">{name}</span>
+      <span class="testimonial-card__city">{city}</span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .testimonial-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 26px 24px;
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+    border: 1px solid rgba(207, 218, 216, 0.5);
+    box-shadow: var(--shadow-1);
+  }
+
+  .testimonial-card__stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-amber);
+  }
+
+  .testimonial-card__quote {
+    margin-top: 14px;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-navy);
+    flex: 1;
+  }
+
+  .testimonial-card__author {
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .testimonial-card__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--color-mint-tint);
+    color: var(--color-navy);
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .testimonial-card__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .testimonial-card__name {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-navy);
+  }
+
+  .testimonial-card__city {
+    font-size: 12px;
+    color: var(--color-gray);
+  }
+</style>

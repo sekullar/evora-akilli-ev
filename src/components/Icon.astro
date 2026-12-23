@@ -1,0 +1,39 @@
+---
+import type { IconName } from '../data/iconTypes';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+  strokeWidth?: number;
+  label?: string;
+}
+
+const rawIcons = import.meta.glob<string>('../assets/icons/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const { name, size = 20, class: className = '', strokeWidth = 2, label } = Astro.props;
+const key = `../assets/icons/${name}.svg`;
+let svg = rawIcons[key] ?? '';
+
+if (svg) {
+  svg = svg
+    .replace(/<!--[\s\S]*?-->\s*/g, '')
+    .replace(/stroke="#1B2A3A"/g, 'stroke="currentColor"')
+    .replace(/width="24"/, `width="${size}"`)
+    .replace(/height="24"/, `height="${size}"`)
+    .replace(/stroke-width="2"/, `stroke-width="${strokeWidth}"`);
+
+  const ariaAttr = label
+    ? `role="img" aria-label="${label}"`
+    : 'aria-hidden="true" focusable="false"';
+
+  const cls = className ? ` ${className}` : '';
+  svg = svg.replace(/class="([^"]*)"/, `class="$1${cls}" ${ariaAttr}`);
+}
+---
+
+<Fragment set:html={svg} />
