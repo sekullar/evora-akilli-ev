@@ -3,7 +3,7 @@
 ## Phase A — Scaffold, Tokens, Layout Shell, Header, Footer, i18n, SEO
 - **Status:** Complete
 - **Completed:**
-  - Created Astro 5 static project in `C:\Users\asdkr\evora-web` with TypeScript strict config, `@astrojs/sitemap`, `sharp`, `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/inter`, and `puppeteer-core`.
+  - Created Astro 5 static project in `<project-folder>` with TypeScript strict config, `@astrojs/sitemap`, `sharp`, `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/inter`, and `puppeteer-core`.
   - Copied approved photos (`src/assets/images/`) and Lucide SVGs (`src/assets/icons/`) from the design folder into the project (zero runtime dependency on OneDrive).
   - Implemented `src/styles/tokens.css` with all approved design tokens (colors, fluid typography endpoints 390–1440 px, radii, shadows, spacing, motion, `prefers-reduced-motion`).
   - Implemented `src/styles/global.css` with mobile-first `.container` & `.grid-12`, accessible focus rings, skip link, buttons, chips, CTA band, and progressive scroll reveal.

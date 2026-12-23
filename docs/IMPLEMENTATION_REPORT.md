@@ -1,6 +1,6 @@
 # RAPOR_AGY — Evora Web Implementation & Verification Report
 
-**Project:** `C:\Users\asdkr\evora-web`  
+**Project:** `<project-folder>`  
 **Stack:** Astro 5.7.x (static output), TypeScript, plain CSS with custom properties, minimal vanilla JS islands, `@astrojs/sitemap`, `sharp`, `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/inter`  
 **Verification Date:** 2026-12-23  
 **Git Status:** Zero git commands were executed; `.git` does not exist (`HAS_GIT=False`).
