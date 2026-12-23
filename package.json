@@ -1,0 +1,22 @@
+{
+  "name": "evora-web",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "qa": "node scripts/qa.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.4.0",
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource-variable/plus-jakarta-sans": "^5.2.5",
+    "astro": "^5.7.10",
+    "sharp": "^0.34.1"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.6.1"
+  }
+}
