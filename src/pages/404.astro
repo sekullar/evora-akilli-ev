@@ -1,0 +1,220 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { getDict, getLocalizedPath } from '../i18n';
+
+const t = getDict('tr');
+const tEn = getDict('en');
+---
+
+<BaseLayout
+  lang="tr"
+  page="notFound"
+  title={t.meta.notFound.title}
+  description={t.meta.notFound.description}
+  noindex={true}
+>
+  <section class="nf-stage" data-nf-stage data-light="off">
+    <div class="nf-stage__glow" aria-hidden="true"></div>
+
+    <div class="container nf-inner">
+      <div class="nf-code" aria-label="404">
+        <span class="nf-digit" aria-hidden="true">4</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label={t.notFound.bulbAria}
+          class="nf-bulb-btn"
+          data-nf-bulb
+        >
+          <span class="nf-bulb-ring" aria-hidden="true">
+            <Icon name="lightbulb" size={48} strokeWidth={1.9} />
+          </span>
+        </button>
+        <span class="nf-digit" aria-hidden="true">4</span>
+      </div>
+
+      <h1 class="nf-title">{t.notFound.titleTr}</h1>
+      <p class="nf-title-en" lang="en">{tEn.notFound.titleEn}</p>
+
+      <p
+        class="nf-hint"
+        role="status"
+        aria-live="polite"
+        data-nf-status
+        data-off-hint={t.notFound.hint}
+        data-on-hint={t.notFound.bulbOnNote}
+      >
+        {t.notFound.hint}
+      </p>
+
+      <div class="nf-actions">
+        <a href={getLocalizedPath('home', 'tr')} class="btn btn--primary btn--lg">
+          {t.notFound.homeTr}
+        </a>
+        <a href={getLocalizedPath('products', 'tr')} class="btn btn--secondary btn--lg">
+          {t.notFound.productsTr}
+        </a>
+      </div>
+
+      <div class="nf-en-links" lang="en">
+        <a href={getLocalizedPath('home', 'en')}>{t.notFound.homeEn}</a>
+        <span aria-hidden="true">•</span>
+        <a href={getLocalizedPath('products', 'en')}>{t.notFound.productsEn}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-nf-stage]');
+  const bulbBtn = document.querySelector<HTMLButtonElement>('[data-nf-bulb]');
+  const statusEl = document.querySelector<HTMLElement>('[data-nf-status]');
+
+  if (stage && bulbBtn && statusEl) {
+    bulbBtn.addEventListener('click', () => {
+      const nextOn = bulbBtn.getAttribute('aria-checked') !== 'true';
+      bulbBtn.setAttribute('aria-checked', String(nextOn));
+      stage.dataset.light = nextOn ? 'on' : 'off';
+      statusEl.textContent = nextOn
+        ? (statusEl.dataset.onHint ?? '')
+        : (statusEl.dataset.offHint ?? '');
+    });
+  }
+</script>
+
+<style>
+  .nf-stage {
+    position: relative;
+    overflow: hidden;
+    padding-block: 72px 88px;
+    background: linear-gradient(155deg, #E8EFF1 0%, #F4F8F7 55%, #E7EEF2 100%);
+    transition: background var(--dur-light) var(--ease-light);
+  }
+
+  .nf-stage__glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 34%, rgba(255, 217, 160, 0.85) 0%, rgba(255, 181, 71, 0.22) 38%, transparent 70%);
+    opacity: 0;
+    transition: opacity var(--dur-light) var(--ease-light);
+    pointer-events: none;
+  }
+
+  .nf-stage[data-light='on'] .nf-stage__glow {
+    opacity: 1;
+  }
+
+  .nf-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 680px;
+  }
+
+  .nf-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 3vw, 24px);
+    margin-bottom: 24px;
+  }
+
+  .nf-digit {
+    font-family: var(--font-heading);
+    font-size: clamp(4.5rem, 11vw, 7.5rem);
+    line-height: 1;
+    font-weight: 800;
+    color: var(--color-navy);
+    letter-spacing: -0.04em;
+  }
+
+  .nf-bulb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(92px, 18vw, 132px);
+    height: clamp(92px, 18vw, 132px);
+    border-radius: 50%;
+    border: 3px solid var(--color-line);
+    background-color: var(--color-navy);
+    color: rgba(255, 255, 255, 0.55);
+    box-shadow: var(--shadow-2);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-light) var(--ease-light),
+      border-color var(--dur-light) var(--ease-light),
+      color var(--dur-light) var(--ease-light),
+      box-shadow var(--dur-light) var(--ease-light);
+  }
+
+  .nf-stage[data-light='on'] .nf-bulb-btn {
+    background-color: var(--color-glow-yellow);
+    border-color: var(--color-amber);
+    color: var(--color-navy);
+    box-shadow: 0 0 48px rgba(255, 181, 71, 0.65), var(--shadow-2);
+  }
+
+  .nf-bulb-ring {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nf-title {
+    font-size: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);
+    line-height: 1.25;
+  }
+
+  .nf-title-en {
+    margin-top: 10px;
+    font-size: var(--text-body-lg);
+    line-height: 1.5;
+    color: var(--color-gray);
+  }
+
+  .nf-hint {
+    margin-top: 18px;
+    font-size: var(--text-sm);
+    color: var(--color-gray);
+    min-height: 22px;
+  }
+
+  .nf-actions {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .nf-en-links {
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--text-sm);
+    color: var(--color-gray);
+  }
+
+  .nf-en-links a {
+    color: var(--color-link);
+    font-weight: 600;
+  }
+
+  .nf-en-links a:hover {
+    text-decoration: underline;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nf-stage,
+    .nf-stage__glow,
+    .nf-bulb-btn {
+      transition: opacity 0.01ms linear !important;
+    }
+  }
+</style>

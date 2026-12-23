@@ -1,0 +1,950 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import LightSwitchCard from '../components/LightSwitchCard.astro';
+import FeatureCard from '../components/FeatureCard.astro';
+import PhoneMock from '../components/PhoneMock.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { PRODUCTS } from '../data/products';
+import { getAbsoluteUrl, getDict, getLocalizedPath, SITE_URL, type Lang } from '../i18n';
+
+import heroAileImg from '../assets/images/hero_aile.jpg';
+import salonKurulumImg from '../assets/images/salon_kurulum.jpg';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getDict(lang);
+
+const contactHref = getLocalizedPath('contact', lang);
+const howHref = getLocalizedPath('howItWorks', lang);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Evora',
+    url: SITE_URL,
+    logo: getAbsoluteUrl('/favicon.svg'),
+    email: t.footer.email,
+    telephone: t.footer.phone,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Istanbul',
+      addressCountry: 'TR',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Evora',
+    url: getAbsoluteUrl(getLocalizedPath('home', lang)),
+    inLanguage: lang === 'tr' ? 'tr-TR' : 'en-US',
+    description: t.meta.home.description,
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  page="home"
+  title={t.meta.home.title}
+  description={t.meta.home.description}
+  jsonLd={jsonLd}
+>
+  <!-- 1. HERO SECTION (with signature light switch interaction) -->
+  <section class="hero" data-hero-section data-light-state="on">
+    <div class="hero__warm-bg" aria-hidden="true"></div>
+    <div class="hero__cool-bg" aria-hidden="true"></div>
+
+    <div class="container hero__grid">
+      <div class="hero__content">
+        <span class="chip">
+          <Icon name="lightbulb" size={15} />
+          <span>{t.home.hero.chip}</span>
+        </span>
+
+        <h1 class="hero__title">
+          {t.home.hero.titleLine1}
+          <br />
+          {t.home.hero.titleLine2}
+        </h1>
+
+        <p class="hero__desc">{t.home.hero.desc}</p>
+
+        <div class="hero__actions">
+          <a href={contactHref} class="btn btn--primary btn--lg">
+            {t.home.hero.ctaPrimary}
+          </a>
+          <a href={howHref} class="btn btn--secondary btn--lg">
+            {t.home.hero.ctaSecondary}
+          </a>
+        </div>
+
+        <ul class="hero__stats">
+          {
+            t.home.hero.stats.map((stat) => (
+              <li class="hero__stat">
+                <span class="hero__stat-icon" aria-hidden="true">
+                  <Icon name={stat.icon} size={16} />
+                </span>
+                <span>{stat.text}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="hero__media">
+        <div class="hero-photo-glow" aria-hidden="true"></div>
+        <div class="hero-photo-wrap">
+          <Picture
+            src={heroAileImg}
+            alt={t.home.hero.heroImgAlt}
+            widths={[480, 720, 960, 1280]}
+            sizes="(max-width: 1023px) calc(100vw - 40px), 600px"
+            formats={['avif', 'webp']}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="hero-photo"
+          />
+          <div class="hero-photo__warm-veil" aria-hidden="true"></div>
+          <div class="hero-photo__dim-veil" aria-hidden="true"></div>
+
+          <div class="hero-temp-card" aria-hidden="true">
+            <span class="hero-temp-card__icon">
+              <Icon name="thermometer" size={18} />
+            </span>
+            <div class="hero-temp-card__meta">
+              <span class="hero-temp-card__val">{t.home.hero.tempValue}</span>
+              <span class="hero-temp-card__label">{t.home.hero.tempLabel}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-light-anchor">
+          <LightSwitchCard
+            title={t.home.hero.lightTitle}
+            onText={t.home.hero.lightOnText}
+            offText={t.home.hero.lightOffText}
+            toggleAria={t.home.hero.lightToggleAria}
+            announceOn={t.home.hero.lightAnnounceOn}
+            announceOff={t.home.hero.lightAnnounceOff}
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. FIVE SMART DEVICES -->
+  <section class="features-section" data-reveal>
+    <div class="container">
+      <div class="section-head">
+        <h2>{t.home.features.title}</h2>
+        <p class="section-head__sub">{t.home.features.subtitle}</p>
+      </div>
+
+      <div class="features-grid">
+        {
+          PRODUCTS.map((product) => (
+            <div class="features-grid__item">
+              <FeatureCard
+                href={getLocalizedPath('productDetail', lang, product.slug)}
+                icon={product.icon}
+                title={product.name[lang]}
+                description={product.homeDescription[lang]}
+                ctaLabel={t.home.features.inspect}
+              />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. READY IN THREE STEPS -->
+  <section class="steps-section" data-reveal>
+    <div class="container steps-grid">
+      <div class="steps-media">
+        <div class="steps-photo-wrap">
+          <Picture
+            src={salonKurulumImg}
+            alt={t.home.steps.imgAlt}
+            widths={[480, 720, 960]}
+            sizes="(max-width: 1023px) calc(100vw - 40px), 560px"
+            formats={['avif', 'webp']}
+            loading="lazy"
+            decoding="async"
+            class="steps-photo"
+          />
+        </div>
+        <div class="steps-badge" aria-hidden="true">
+          <span class="steps-badge__icon">
+            <Icon name="check" size={18} strokeWidth={2.5} />
+          </span>
+          <div class="steps-badge__meta">
+            <span class="steps-badge__title">{t.home.steps.badgeTitle}</span>
+            <span class="steps-badge__sub">{t.home.steps.badgeSub}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="steps-copy">
+        <h2>{t.home.steps.title}</h2>
+        <ol class="steps-list">
+          {
+            t.home.steps.items.map((item) => (
+              <li class="steps-list__item">
+                <span class="steps-list__num" aria-hidden="true">
+                  {item.num}
+                </span>
+                <div>
+                  <h3 class="steps-list__title">{item.title}</h3>
+                  <p class="steps-list__desc">{item.desc}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. MOBILE APP SECTION -->
+  <section class="app-section" data-reveal>
+    <div class="container app-grid">
+      <div class="app-copy">
+        <span class="chip">
+          <Icon name="smartphone" size={15} />
+          <span>{t.home.app.chip}</span>
+        </span>
+        <h2 class="app-copy__title">
+          {t.home.app.titleLine1}
+          <br />
+          {t.home.app.titleLine2}
+        </h2>
+        <p class="app-copy__desc">{t.home.app.desc}</p>
+        <div class="app-copy__buttons">
+          <a
+            href="#store-preview"
+            class="btn btn--secondary btn--lg"
+            data-store-link
+            data-toast-msg={t.home.app.storeToast}
+          >
+            {t.home.app.appStore}
+          </a>
+          <a
+            href="#store-preview"
+            class="btn btn--secondary btn--lg"
+            data-store-link
+            data-toast-msg={t.home.app.storeToast}
+          >
+            {t.home.app.googlePlay}
+          </a>
+        </div>
+        <p class="store-feedback" role="status" aria-live="polite" data-store-feedback hidden></p>
+      </div>
+
+      <div class="app-visual">
+        <PhoneMock
+          greeting={t.home.app.phoneGreeting}
+          status={t.home.app.phoneStatus}
+          rooms={t.home.app.rooms}
+          lightLabel={t.home.app.lightLabel}
+          tempLabel={t.home.app.tempLabel}
+          lockLabel={t.home.app.lockLabel}
+          cameraLabel={t.home.app.cameraLabel}
+          liveBadge={t.home.app.liveBadge}
+          notifTitle={t.home.app.notifTitle}
+          notifTime={t.home.app.notifTime}
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. TESTIMONIALS -->
+  <section class="testimonials-section" data-reveal>
+    <div class="container">
+      <h2 class="testimonials-section__title">{t.home.testimonials.title}</h2>
+      <div class="testimonials-grid">
+        {
+          t.home.testimonials.items.map((item) => (
+            <TestimonialCard
+              quote={item.quote}
+              initials={item.initials}
+              name={item.name}
+              city={item.city}
+              ratingAria={t.home.testimonials.ratingAria}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. CTA BAND -->
+  <CtaBand
+    title={t.home.cta.title}
+    subtitle={t.home.cta.subtitle}
+    buttonLabel={t.home.cta.button}
+    href={contactHref}
+  />
+</BaseLayout>
+
+<script>
+  // Signature hero light switch interaction
+  const heroSection = document.querySelector<HTMLElement>('[data-hero-section]');
+  const lightCard = document.querySelector<HTMLElement>('[data-light-card]');
+  const switchBtn = lightCard?.querySelector<HTMLButtonElement>('[data-light-switch]');
+  const statusEl = lightCard?.querySelector<HTMLElement>('[data-light-status]');
+  const liveEl = lightCard?.querySelector<HTMLElement>('[data-light-live]');
+
+  if (heroSection && lightCard && switchBtn && statusEl) {
+    const onText = lightCard.dataset.onText ?? 'Açık • %80';
+    const offText = lightCard.dataset.offText ?? 'Kapalı';
+    const announceOn = lightCard.dataset.announceOn ?? onText;
+    const announceOff = lightCard.dataset.announceOff ?? offText;
+
+    const toggleLight = () => {
+      const currentlyOn = switchBtn.getAttribute('aria-checked') === 'true';
+      const nextOn = !currentlyOn;
+      switchBtn.setAttribute('aria-checked', String(nextOn));
+      heroSection.dataset.lightState = nextOn ? 'on' : 'off';
+      statusEl.textContent = nextOn ? onText : offText;
+      if (liveEl) {
+        liveEl.textContent = nextOn ? announceOn : announceOff;
+      }
+    };
+
+    switchBtn.addEventListener('click', toggleLight);
+  }
+
+  // Store placeholder link notice
+  const storeFeedback = document.querySelector<HTMLElement>('[data-store-feedback]');
+  let feedbackTimer: number | undefined;
+  document.querySelectorAll<HTMLAnchorElement>('[data-store-link]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!storeFeedback) return;
+      storeFeedback.textContent = link.dataset.toastMsg ?? '';
+      storeFeedback.hidden = false;
+      window.clearTimeout(feedbackTimer);
+      feedbackTimer = window.setTimeout(() => {
+        storeFeedback.hidden = true;
+      }, 4000);
+    });
+  });
+</script>
+
+<style>
+  /* 1. HERO */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: 28px 56px;
+    background: linear-gradient(125deg, #DDF3EC 0%, #EEF6F4 48%, #E5EDF2 100%);
+  }
+
+  @media (min-width: 1024px) {
+    .hero {
+      padding-block: 56px 84px;
+    }
+  }
+
+  .hero__warm-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(58% 90% at 86% 42%, rgba(255, 217, 160, 0.72) 0%, rgba(255, 217, 160, 0) 70%),
+      radial-gradient(50% 80% at 10% 85%, rgba(221, 243, 236, 0.92) 0%, rgba(221, 243, 236, 0) 72%),
+      linear-gradient(115deg, #E2F4EE 0%, #F7FAF9 46%, #FDF3E1 100%);
+    opacity: 1;
+    transition: opacity var(--dur-light) var(--ease-light);
+    pointer-events: none;
+  }
+
+  .hero__cool-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(60% 90% at 86% 42%, rgba(27, 42, 58, 0.14) 0%, rgba(27, 42, 58, 0) 72%),
+      radial-gradient(50% 80% at 10% 85%, rgba(207, 234, 226, 0.85) 0%, rgba(221, 243, 236, 0) 72%),
+      linear-gradient(115deg, #D9EEE7 0%, #E8EFF1 50%, #DDE5EB 100%);
+    opacity: 0;
+    transition: opacity var(--dur-light) var(--ease-light);
+    pointer-events: none;
+  }
+
+  .hero[data-light-state='off'] .hero__warm-bg {
+    opacity: 0;
+  }
+
+  .hero[data-light-state='off'] .hero__cool-bg {
+    opacity: 1;
+  }
+
+  .hero__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6.2fr);
+      gap: 48px;
+    }
+  }
+
+  .hero__title {
+    margin-top: 20px;
+  }
+
+  .hero__desc {
+    margin-top: 18px;
+    max-width: 480px;
+    font-size: var(--text-body-lg);
+    line-height: var(--lh-body-lg);
+    color: var(--color-gray);
+  }
+
+  .hero__actions {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 359px) {
+    .hero__actions {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+  }
+
+  .hero__actions .btn {
+    padding-inline: 16px;
+  }
+
+  @media (min-width: 640px) {
+    .hero__actions .btn {
+      min-width: 164px;
+      padding-inline: 28px;
+    }
+  }
+
+  .hero__stats {
+    margin-top: 28px;
+    display: none;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+
+  @media (min-width: 768px) {
+    .hero__stats {
+      display: flex;
+    }
+  }
+
+  .hero__stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-navy);
+  }
+
+  .hero__stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.78);
+    color: var(--color-navy);
+    box-shadow: 0 2px 6px rgba(27, 42, 58, 0.06);
+  }
+
+  /* Hero Photo & Floating Cards */
+  .hero__media {
+    position: relative;
+    padding-bottom: 32px;
+  }
+
+  @media (min-width: 1024px) {
+    .hero__media {
+      padding-bottom: 18px;
+      padding-left: 24px;
+    }
+  }
+
+  .hero-photo-glow {
+    position: absolute;
+    inset: -24px -24px 8px 0;
+    border-radius: 36px;
+    background: radial-gradient(circle at 60% 45%, rgba(255, 181, 71, 0.38) 0%, rgba(255, 217, 160, 0.22) 45%, transparent 72%);
+    filter: blur(22px);
+    opacity: 1;
+    transition: opacity var(--dur-light) var(--ease-light);
+    pointer-events: none;
+  }
+
+  .hero[data-light-state='off'] .hero-photo-glow {
+    opacity: 0;
+  }
+
+  .hero-photo-wrap {
+    position: relative;
+    border-radius: var(--radius-card-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-3);
+    background-color: var(--color-navy);
+    aspect-ratio: 4 / 3.1;
+  }
+
+  .hero-photo-wrap :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 45%;
+  }
+
+  .hero-photo__warm-veil {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 38% 30%, rgba(255, 217, 160, 0.32) 0%, rgba(255, 181, 71, 0.1) 55%, rgba(255, 181, 71, 0) 100%);
+    mix-blend-mode: screen;
+    opacity: 0.75;
+    transition: opacity var(--dur-light) var(--ease-light);
+    pointer-events: none;
+  }
+
+  .hero[data-light-state='off'] .hero-photo__warm-veil {
+    opacity: 0;
+  }
+
+  .hero-photo__dim-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(20, 34, 48, 0.42) 0%, rgba(22, 34, 47, 0.56) 100%);
+    opacity: 0;
+    transition: opacity var(--dur-light) var(--ease-light);
+    pointer-events: none;
+  }
+
+  .hero[data-light-state='off'] .hero-photo__dim-veil {
+    opacity: 1;
+  }
+
+  .hero-temp-card {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.96);
+    box-shadow: var(--shadow-2);
+  }
+
+  @media (min-width: 768px) {
+    .hero-temp-card {
+      top: 20px;
+      right: 20px;
+      padding: 10px 16px;
+    }
+  }
+
+  .hero-temp-card__icon {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--color-ice);
+    color: var(--color-navy);
+  }
+
+  @media (min-width: 768px) {
+    .hero-temp-card__icon {
+      display: inline-flex;
+    }
+  }
+
+  .hero-temp-card__meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .hero-temp-card__val {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--color-navy);
+  }
+
+  .hero-temp-card__label {
+    display: none;
+    font-size: 11px;
+    color: var(--color-gray);
+  }
+
+  @media (min-width: 768px) {
+    .hero-temp-card__label {
+      display: block;
+    }
+  }
+
+  .hero-light-anchor {
+    position: absolute;
+    left: 14px;
+    bottom: 0;
+    z-index: 3;
+    max-width: calc(100% - 28px);
+  }
+
+  @media (min-width: 1024px) {
+    .hero-light-anchor {
+      left: -4px;
+      bottom: 4px;
+    }
+  }
+
+  /* 2. FEATURES SECTION */
+  .features-section {
+    padding-block: 64px 72px;
+    background-color: var(--color-white);
+  }
+
+  @media (min-width: 1024px) {
+    .features-section {
+      padding-block: 80px 88px;
+    }
+  }
+
+  .section-head {
+    text-align: left;
+    margin-bottom: 28px;
+  }
+
+  @media (min-width: 768px) {
+    .section-head {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+  }
+
+  .section-head__sub {
+    margin-top: 10px;
+    font-size: var(--text-body);
+    color: var(--color-gray);
+  }
+
+  /* Mobile horizontal snap strip matching mobil-ekran1.jpg (never overflows documentElement) */
+  .features-grid {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 12px;
+    margin-inline: -4px;
+    padding-inline: 4px;
+    scrollbar-width: thin;
+  }
+
+  .features-grid__item {
+    flex: 0 0 210px;
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 768px) {
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      overflow-x: visible;
+      padding-bottom: 0;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+
+    .features-grid__item {
+      flex: initial;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .features-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  /* 3. STEPS SECTION */
+  .steps-section {
+    padding-block: 64px 76px;
+    background-color: var(--color-ice);
+  }
+
+  @media (min-width: 1024px) {
+    .steps-section {
+      padding-block: 88px 96px;
+    }
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .steps-grid {
+      grid-template-columns: minmax(0, 5.5fr) minmax(0, 5.5fr);
+      gap: 64px;
+    }
+  }
+
+  .steps-media {
+    position: relative;
+    padding-bottom: 24px;
+  }
+
+  .steps-photo-wrap {
+    border-radius: var(--radius-card-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-2);
+    aspect-ratio: 4 / 3;
+  }
+
+  .steps-photo-wrap :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .steps-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .steps-badge {
+    position: absolute;
+    left: 14px;
+    bottom: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border-radius: 16px;
+    background-color: var(--color-white);
+    box-shadow: var(--shadow-2);
+    border: 1px solid rgba(207, 218, 216, 0.5);
+  }
+
+  @media (min-width: 1024px) {
+    .steps-badge {
+      left: -18px;
+      bottom: 4px;
+    }
+  }
+
+  .steps-badge__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--color-mint);
+    color: var(--color-navy);
+    flex-shrink: 0;
+  }
+
+  .steps-badge__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .steps-badge__title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-navy);
+    line-height: 1.2;
+  }
+
+  .steps-badge__sub {
+    font-size: 12px;
+    color: var(--color-gray);
+  }
+
+  .steps-list {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .steps-list__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .steps-list__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--color-mint);
+    color: var(--color-navy);
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 0.9375rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .steps-list__title {
+    font-size: 1.125rem;
+    line-height: 1.35;
+    font-weight: 700;
+  }
+
+  .steps-list__desc {
+    margin-top: 4px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-gray);
+  }
+
+  /* 4. APP SECTION */
+  .app-section {
+    padding-block: 64px 72px;
+    background-color: var(--color-white);
+    overflow: hidden;
+  }
+
+  @media (min-width: 1024px) {
+    .app-section {
+      padding-block: 88px 92px;
+    }
+  }
+
+  .app-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .app-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 48px;
+    }
+  }
+
+  .app-copy__title {
+    margin-top: 18px;
+  }
+
+  .app-copy__desc {
+    margin-top: 16px;
+    max-width: 440px;
+    font-size: var(--text-body-lg);
+    line-height: var(--lh-body-lg);
+    color: var(--color-gray);
+  }
+
+  .app-copy__buttons {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .app-copy__buttons .btn {
+    min-width: 148px;
+  }
+
+  .store-feedback {
+    margin-top: 12px;
+    font-size: var(--text-sm);
+    color: var(--color-success);
+    font-weight: 500;
+  }
+
+  /* 5. TESTIMONIALS */
+  .testimonials-section {
+    padding-block: 64px 72px;
+    background-color: var(--color-ice);
+  }
+
+  @media (min-width: 1024px) {
+    .testimonials-section {
+      padding-block: 80px 88px;
+    }
+  }
+
+  .testimonials-section__title {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .testimonials-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__warm-bg,
+    .hero__cool-bg,
+    .hero-photo-glow,
+    .hero-photo__warm-veil,
+    .hero-photo__dim-veil {
+      transition: opacity 0.01ms linear !important;
+    }
+  }
+</style>

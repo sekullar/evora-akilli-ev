@@ -1,0 +1,732 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import ProductVisualPanel from '../components/ProductVisualPanel.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Icon from '../components/Icon.astro';
+import { getRelatedProducts, type Product } from '../data/products';
+import { getAbsoluteUrl, getDict, getLocalizedPath, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  product: Product;
+}
+
+const { lang, product } = Astro.props;
+const t = getDict(lang);
+
+const homeHref = getLocalizedPath('home', lang);
+const productsHref = getLocalizedPath('products', lang);
+const currentHref = getLocalizedPath('productDetail', lang, product.slug);
+const related = getRelatedProducts(product);
+
+const pageTitle = `${product.name[lang]} — ${t.meta.productDetailSuffix}`;
+const pageDesc = product.detailDescription[lang];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t.products.breadcrumbHome, item: getAbsoluteUrl(homeHref) },
+      { '@type': 'ListItem', position: 2, name: t.products.breadcrumbCurrent, item: getAbsoluteUrl(productsHref) },
+      { '@type': 'ListItem', position: 3, name: product.name[lang], item: getAbsoluteUrl(currentHref) },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name[lang],
+    description: product.detailDescription[lang],
+    sku: product.sku,
+    brand: {
+      '@type': 'Brand',
+      name: 'Evora',
+    },
+    image: getAbsoluteUrl('/og-image.jpg'),
+    offers: {
+      '@type': 'Offer',
+      url: getAbsoluteUrl(currentHref),
+      priceCurrency: product.currency,
+      price: product.priceNumber,
+      availability: 'https://schema.org/InStock',
+    },
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: product.rating,
+      reviewCount: product.reviewCount,
+    },
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  page="productDetail"
+  slug={product.slug}
+  title={pageTitle}
+  description={pageDesc}
+  jsonLd={jsonLd}
+>
+  <section class="detail-top">
+    <div class="container">
+      <div class="detail-breadcrumb-row">
+        <a href={productsHref} class="detail-back-link">
+          <span aria-hidden="true">←</span>
+          <span>{t.productDetail.backToProducts}</span>
+        </a>
+        <div class="detail-breadcrumb-desktop">
+          <Breadcrumb
+            items={[
+              { label: t.products.breadcrumbHome, href: homeHref },
+              { label: t.products.breadcrumbCurrent, href: productsHref },
+              { label: product.name[lang] },
+            ]}
+          />
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <!-- Left visual column (Matches mobil-ekran3.jpg) -->
+        <div class="detail-visual">
+          <ProductVisualPanel
+            id="detail-visual-panel"
+            theme={product.theme}
+            icon={product.icon}
+            size="detail"
+          />
+          <div class="detail-dots" role="group" aria-label={product.name[lang]}>
+            <button
+              type="button"
+              class="detail-dot is-active"
+              aria-pressed="true"
+              aria-label="1"
+              data-scene-btn="default"
+            ></button>
+            <button
+              type="button"
+              class="detail-dot"
+              aria-pressed="false"
+              aria-label="2"
+              data-scene-btn="warm"
+            ></button>
+            <button
+              type="button"
+              class="detail-dot"
+              aria-pressed="false"
+              aria-label="3"
+              data-scene-btn="dim"
+            ></button>
+          </div>
+        </div>
+
+        <!-- Right info column -->
+        <div class="detail-info">
+          <h1 class="detail-info__title">{product.name[lang]}</h1>
+
+          <div class="detail-rating">
+            <div class="detail-stars" role="img" aria-label={`${product.ratingFormatted[lang]} / 5`}>
+              {
+                Array.from({ length: 5 }).map(() => (
+                  <Icon name="star" size={16} strokeWidth={2} />
+                ))
+              }
+            </div>
+            <span class="detail-rating__score">{product.ratingFormatted[lang]}</span>
+            <span class="detail-rating__count">
+              ({product.reviewCount} {t.productDetail.reviewsSuffix})
+            </span>
+          </div>
+
+          <p class="detail-info__desc">{product.detailDescription[lang]}</p>
+
+          <ul class="detail-chips">
+            {
+              product.featureChips[lang].map((chip) => (
+                <li class="chip">{chip}</li>
+              ))
+            }
+          </ul>
+
+          {
+            product.colors && (
+              <div class="detail-option-block">
+                <div class="detail-option-head">
+                  <span class="detail-option-head__label">{t.productDetail.colorLabel}</span>
+                  <span class="detail-option-head__value" data-color-label>
+                    {product.colors[0].label[lang]}
+                  </span>
+                </div>
+                <div class="color-swatches" role="group" aria-label={t.productDetail.colorLabel}>
+                  {product.colors.map((swatch, idx) => (
+                    <button
+                      type="button"
+                      class={`color-swatch ${idx === 0 ? 'is-selected' : ''}`}
+                      style={`--swatch-hex: ${swatch.hex};`}
+                      aria-label={swatch.label[lang]}
+                      aria-pressed={idx === 0 ? 'true' : 'false'}
+                      data-color-btn
+                      data-color-name={swatch.label[lang]}
+                      data-color-glow={swatch.glow}
+                    />
+                  ))}
+                </div>
+              </div>
+            )
+          }
+
+          {
+            !product.colors && product.variants && product.variantLabel && (
+              <div class="detail-option-block">
+                <div class="detail-option-head">
+                  <span class="detail-option-head__label">{product.variantLabel[lang]}</span>
+                  <span class="detail-option-head__value" data-variant-label>
+                    {product.variants[0].label[lang]}
+                  </span>
+                </div>
+                <div class="variant-chips" role="group" aria-label={product.variantLabel[lang]}>
+                  {product.variants.map((variant, idx) => (
+                    <button
+                      type="button"
+                      class={`variant-chip ${idx === 0 ? 'is-selected' : ''}`}
+                      aria-pressed={idx === 0 ? 'true' : 'false'}
+                      data-variant-btn
+                      data-variant-name={variant.label[lang]}
+                    >
+                      {variant.label[lang]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )
+          }
+
+          <div class="detail-info-tiles">
+            <div class="info-tile">
+              <Icon name="clock" size={18} />
+              <span>{t.productDetail.installTile}</span>
+            </div>
+            <div class="info-tile">
+              <Icon name="shield-check" size={18} />
+              <span>{t.productDetail.warrantyTile}</span>
+            </div>
+          </div>
+
+          <div class="detail-buy-bar">
+            <div class="detail-price-box">
+              <span class="detail-price-box__label">{t.productDetail.totalLabel}</span>
+              <span class="detail-price-box__val">{product.priceFormatted[lang]}</span>
+            </div>
+            <button
+              type="button"
+              class="btn btn--primary btn--lg detail-buy-btn"
+              data-add-cart
+              data-toast-msg={t.productDetail.addedToast.replace('{product}', product.name[lang])}
+            >
+              {t.productDetail.addToCart}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Key Highlights -->
+  <section class="highlights-section" data-reveal>
+    <div class="container">
+      <h2 class="highlights-section__title">{t.productDetail.highlightsTitle}</h2>
+      <div class="highlights-grid">
+        {
+          product.highlights[lang].map((hl) => (
+            <article class="highlight-card">
+              <span class="highlight-card__dot" aria-hidden="true">
+                <Icon name="check" size={16} strokeWidth={2.5} />
+              </span>
+              <h3 class="highlight-card__title">{hl.title}</h3>
+              <p class="highlight-card__desc">{hl.detail}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Products -->
+  <section class="related-section" data-reveal>
+    <div class="container">
+      <h2 class="related-section__title">{t.productDetail.relatedTitle}</h2>
+      <div class="related-grid">
+        {
+          related.map((item) => (
+            <ProductCard
+              product={item}
+              lang={lang}
+              ctaLabel={t.products.inspectButton}
+              headingTag="h3"
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Accessible Demo Cart Toast -->
+  <div class="toast" role="status" aria-live="polite" data-cart-toast hidden>
+    <span class="toast__icon" aria-hidden="true">
+      <Icon name="check" size={16} strokeWidth={2.5} />
+    </span>
+    <span data-cart-toast-text></span>
+  </div>
+</BaseLayout>
+
+<script>
+  const panel = document.querySelector<HTMLElement>('#detail-visual-panel');
+
+  // Visual scene dots
+  const sceneBtns = document.querySelectorAll<HTMLButtonElement>('[data-scene-btn]');
+  sceneBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const scene = btn.dataset.sceneBtn ?? 'default';
+      sceneBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      if (panel) {
+        panel.dataset.scene = scene;
+        if (scene === 'warm') {
+          panel.style.setProperty('--panel-glow-override', 'rgba(255, 181, 71, 0.72)');
+        } else if (scene === 'default') {
+          panel.style.removeProperty('--panel-glow-override');
+        }
+      }
+    });
+  });
+
+  // Color selector (Akıllı Işık)
+  const colorBtns = document.querySelectorAll<HTMLButtonElement>('[data-color-btn]');
+  const colorLabel = document.querySelector<HTMLElement>('[data-color-label]');
+  colorBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      colorBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-selected', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      if (colorLabel && btn.dataset.colorName) {
+        colorLabel.textContent = btn.dataset.colorName;
+      }
+      if (panel && btn.dataset.colorGlow) {
+        panel.dataset.scene = 'default';
+        panel.style.setProperty('--panel-glow-override', btn.dataset.colorGlow);
+      }
+    });
+  });
+
+  // Variant chips selector (other products)
+  const variantBtns = document.querySelectorAll<HTMLButtonElement>('[data-variant-btn]');
+  const variantLabel = document.querySelector<HTMLElement>('[data-variant-label]');
+  variantBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      variantBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-selected', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      if (variantLabel && btn.dataset.variantName) {
+        variantLabel.textContent = btn.dataset.variantName;
+      }
+    });
+  });
+
+  // Add to cart demo toast
+  const addBtn = document.querySelector<HTMLButtonElement>('[data-add-cart]');
+  const toast = document.querySelector<HTMLElement>('[data-cart-toast]');
+  const toastText = document.querySelector<HTMLElement>('[data-cart-toast-text]');
+  let toastTimer: number | undefined;
+
+  if (addBtn && toast && toastText) {
+    addBtn.addEventListener('click', () => {
+      toastText.textContent = addBtn.dataset.toastMsg ?? '';
+      toast.hidden = false;
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        toast.hidden = true;
+      }, 3600);
+    });
+  }
+</script>
+
+<style>
+  .detail-top {
+    padding-block: 24px 56px;
+    background-color: var(--color-white);
+  }
+
+  @media (min-width: 1024px) {
+    .detail-top {
+      padding-block: 36px 80px;
+    }
+  }
+
+  .detail-breadcrumb-row {
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .detail-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+
+  .detail-breadcrumb-desktop {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .detail-back-link {
+      display: none;
+    }
+
+    .detail-breadcrumb-desktop {
+      display: block;
+    }
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .detail-grid {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      gap: 56px;
+      align-items: center;
+    }
+  }
+
+  .detail-dots {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .detail-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 99px;
+    background-color: var(--color-line);
+    cursor: pointer;
+    position: relative;
+    transition:
+      width var(--dur-mid) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .detail-dot::before {
+    content: '';
+    position: absolute;
+    inset: -14px -8px;
+  }
+
+  .detail-dot.is-active {
+    width: 24px;
+    background-color: var(--color-mint);
+  }
+
+  .detail-info__title {
+    font-size: clamp(2rem, 1.7rem + 1.25vw, 2.75rem);
+    line-height: 1.15;
+  }
+
+  .detail-rating {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-sm);
+  }
+
+  .detail-stars {
+    display: inline-flex;
+    gap: 3px;
+    color: var(--color-amber);
+  }
+
+  .detail-rating__score {
+    font-weight: 700;
+    color: var(--color-navy);
+  }
+
+  .detail-rating__count {
+    color: var(--color-gray);
+  }
+
+  .detail-info__desc {
+    margin-top: 16px;
+    font-size: var(--text-body-lg);
+    line-height: var(--lh-body-lg);
+    color: var(--color-gray);
+  }
+
+  .detail-chips {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .detail-option-block {
+    margin-top: 24px;
+  }
+
+  .detail-option-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .detail-option-head__label {
+    font-weight: 700;
+    color: var(--color-navy);
+  }
+
+  .detail-option-head__value {
+    font-size: var(--text-sm);
+    color: var(--color-gray);
+  }
+
+  .color-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .color-swatch {
+    width: 44px;
+    height: 44px;
+    padding: 4px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background-color: transparent;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .color-swatch::after {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: var(--swatch-hex);
+    border: 1px solid rgba(27, 42, 58, 0.16);
+  }
+
+  .color-swatch.is-selected {
+    border-color: var(--color-navy);
+  }
+
+  .variant-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .variant-chip {
+    min-height: 44px;
+    padding: 8px 18px;
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--color-line);
+    background-color: var(--color-white);
+    color: var(--color-navy);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .variant-chip.is-selected {
+    background-color: var(--color-mint-tint);
+    border-color: var(--color-mint);
+  }
+
+  .detail-info-tiles {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .info-tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background-color: var(--color-ice);
+    color: var(--color-navy);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .detail-buy-bar {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--color-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .detail-price-box {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .detail-price-box__label {
+    font-size: var(--text-xs);
+    color: var(--color-gray);
+  }
+
+  .detail-price-box__val {
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--color-navy);
+    line-height: 1.2;
+  }
+
+  .detail-buy-btn {
+    flex: 1;
+    max-width: 260px;
+  }
+
+  /* Highlights */
+  .highlights-section {
+    padding-block: 56px 64px;
+    background-color: var(--color-ice);
+  }
+
+  .highlights-section__title {
+    margin-bottom: 28px;
+  }
+
+  .highlights-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .highlights-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .highlight-card {
+    padding: 24px;
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+    border: 1px solid rgba(207, 218, 216, 0.55);
+    box-shadow: var(--shadow-1);
+  }
+
+  .highlight-card__dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--color-mint-tint);
+    color: var(--color-navy);
+  }
+
+  .highlight-card__title {
+    margin-top: 14px;
+    font-size: 1.0625rem;
+  }
+
+  .highlight-card__desc {
+    margin-top: 6px;
+    font-size: var(--text-sm);
+    color: var(--color-gray);
+    line-height: 1.5;
+  }
+
+  /* Related */
+  .related-section {
+    padding-block: 64px 80px;
+    background-color: var(--color-white);
+  }
+
+  .related-section__title {
+    margin-bottom: 32px;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .related-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Demo Toast */
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 24px;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(380px, calc(100vw - 40px));
+    padding: 14px 18px;
+    border-radius: 14px;
+    background-color: var(--color-navy);
+    color: var(--color-white);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    box-shadow: var(--shadow-3);
+  }
+
+  .toast[hidden] {
+    display: none;
+  }
+
+  .toast__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: var(--color-mint);
+    color: var(--color-navy);
+    flex-shrink: 0;
+  }
+</style>

@@ -1,0 +1,373 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { PRODUCTS, type ProductCategory } from '../data/products';
+import { getAbsoluteUrl, getDict, getLocalizedPath, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getDict(lang);
+
+const homeHref = getLocalizedPath('home', lang);
+const productsHref = getLocalizedPath('products', lang);
+const contactHref = getLocalizedPath('contact', lang);
+
+const filterButtons: { id: 'all' | ProductCategory; label: string }[] = [
+  { id: 'all', label: t.products.filters.all },
+  { id: 'lighting', label: t.products.filters.lighting },
+  { id: 'security', label: t.products.filters.security },
+  { id: 'climate', label: t.products.filters.climate },
+  { id: 'energy', label: t.products.filters.energy },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: t.products.breadcrumbHome,
+      item: getAbsoluteUrl(homeHref),
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: t.products.breadcrumbCurrent,
+      item: getAbsoluteUrl(productsHref),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  page="products"
+  title={t.meta.products.title}
+  description={t.meta.products.description}
+  jsonLd={jsonLd}
+>
+  <section class="page-header-band">
+    <div class="container">
+      <Breadcrumb
+        items={[
+          { label: t.products.breadcrumbHome, href: homeHref },
+          { label: t.products.breadcrumbCurrent },
+        ]}
+      />
+      <h1 class="page-header-band__title">{t.products.title}</h1>
+      <p class="page-header-band__desc">{t.products.desc}</p>
+
+      <div
+        class="filter-bar"
+        role="group"
+        aria-label={t.products.filters.ariaLabel}
+        data-filter-bar
+        data-count-template={t.products.filters.liveCount}
+      >
+        {
+          filterButtons.map((btn, idx) => (
+            <button
+              type="button"
+              class={`filter-chip ${idx === 0 ? 'is-active' : ''}`}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              data-filter-btn={btn.id}
+            >
+              {btn.label}
+            </button>
+          ))
+        }
+      </div>
+      <p class="sr-only" role="status" aria-live="polite" data-filter-live></p>
+    </div>
+  </section>
+
+  <section class="catalog-section">
+    <div class="container">
+      <div class="catalog-grid">
+        {
+          PRODUCTS.map((product) => (
+            <ProductCard
+              product={product}
+              lang={lang}
+              ctaLabel={t.products.inspectButton}
+            />
+          ))
+        }
+
+        <!-- Dark Starter Pack Card -->
+        <article class="pack-card card-hover" data-pack-card>
+          <span class="pack-card__badge">{t.products.pack.badge}</span>
+          <h2 class="pack-card__title">{t.products.pack.title}</h2>
+          <p class="pack-card__desc">{t.products.pack.desc}</p>
+
+          <div class="pack-card__pricing">
+            <span class="pack-card__price">{t.products.pack.price}</span>
+            <span class="pack-card__old-price">{t.products.pack.oldPrice}</span>
+          </div>
+
+          <a href={`${contactHref}?topic=paket`} class="btn btn--primary btn--lg pack-card__btn">
+            {t.products.pack.button}
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="why-section" data-reveal>
+    <div class="container">
+      <h2 class="why-section__title">{t.products.why.title}</h2>
+      <div class="why-grid">
+        {
+          t.products.why.items.map((item) => (
+            <article class="why-card card-hover">
+              <span class="icon-tile" aria-hidden="true">
+                <Icon name={item.icon} size={22} />
+              </span>
+              <h3 class="why-card__title">{item.title}</h3>
+              <p class="why-card__desc">{item.desc}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title={t.products.cta.title}
+    subtitle={t.products.cta.subtitle}
+    buttonLabel={t.products.cta.button}
+    href={contactHref}
+  />
+</BaseLayout>
+
+<script>
+  const filterBar = document.querySelector<HTMLElement>('[data-filter-bar]');
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-product-card]');
+  const packCard = document.querySelector<HTMLElement>('[data-pack-card]');
+  const liveEl = document.querySelector<HTMLElement>('[data-filter-live]');
+
+  if (filterBar && filterBtns.length > 0 && cards.length > 0) {
+    const template = filterBar.dataset.countTemplate ?? '{count}';
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.filterBtn ?? 'all';
+
+        filterBtns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('is-active', active);
+        });
+
+        let visibleCount = 0;
+        cards.forEach((card) => {
+          const matches = selected === 'all' || card.dataset.category === selected;
+          card.hidden = !matches;
+          if (matches) visibleCount += 1;
+        });
+
+        if (packCard) {
+          packCard.hidden = selected !== 'all';
+        }
+
+        if (liveEl) {
+          liveEl.textContent = template.replace('{count}', String(visibleCount));
+        }
+      });
+    });
+  }
+</script>
+
+<style>
+  .filter-bar {
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .filter-chip {
+    min-height: 44px;
+    padding: 8px 20px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line);
+    background-color: var(--color-white);
+    color: var(--color-navy);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .filter-chip:hover {
+    border-color: var(--color-navy);
+  }
+
+  .filter-chip.is-active {
+    background-color: var(--color-mint);
+    border-color: var(--color-mint);
+    color: var(--color-navy);
+  }
+
+  .catalog-section {
+    padding-block: 44px 72px;
+    background-color: var(--color-white);
+  }
+
+  @media (min-width: 1024px) {
+    .catalog-section {
+      padding-block: 56px 88px;
+    }
+  }
+
+  .catalog-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .catalog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .catalog-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+    }
+  }
+
+  /* Dark Starter Pack Card matching web-icsayfa1.jpg */
+  .pack-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 28px 26px;
+    border-radius: var(--radius-card-lg);
+    background:
+      radial-gradient(75% 65% at 88% 8%, rgba(255, 181, 71, 0.42) 0%, rgba(255, 181, 71, 0) 70%),
+      linear-gradient(150deg, #1E2E3F 0%, #16222F 60%, #111B26 100%);
+    color: var(--color-white);
+    box-shadow: var(--shadow-2);
+    overflow: hidden;
+  }
+
+  .pack-card[hidden] {
+    display: none;
+  }
+
+  .pack-card__badge {
+    align-self: flex-start;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-amber);
+    color: var(--color-navy);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .pack-card__title {
+    margin-top: 24px;
+    color: var(--color-white);
+    font-size: 1.75rem;
+    line-height: 1.25;
+  }
+
+  .pack-card__desc {
+    margin-top: 14px;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.78);
+    flex: 1;
+  }
+
+  .pack-card__pricing {
+    margin-top: 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .pack-card__price {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--color-white);
+  }
+
+  .pack-card__old-price {
+    font-size: 1.0625rem;
+    color: rgba(255, 255, 255, 0.52);
+    text-decoration: line-through;
+  }
+
+  .pack-card__btn {
+    margin-top: 20px;
+    width: 100%;
+  }
+
+  /* Why Evora? */
+  .why-section {
+    padding-block: 64px 72px;
+    background-color: var(--color-ice);
+  }
+
+  @media (min-width: 1024px) {
+    .why-section {
+      padding-block: 80px 88px;
+    }
+  }
+
+  .why-section__title {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .why-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+
+  .why-card {
+    padding: 26px 24px;
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+    border: 1px solid rgba(207, 218, 216, 0.55);
+    box-shadow: var(--shadow-1);
+  }
+
+  .why-card__title {
+    margin-top: 16px;
+    font-size: 1.125rem;
+    line-height: 1.35;
+  }
+
+  .why-card__desc {
+    margin-top: 8px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--color-gray);
+  }
+</style>

@@ -1,0 +1,676 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Icon from '../components/Icon.astro';
+import { getAbsoluteUrl, getDict, getLocalizedPath, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getDict(lang);
+
+const homeHref = getLocalizedPath('home', lang);
+const contactHref = getLocalizedPath('contact', lang);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t.contact.breadcrumbHome, item: getAbsoluteUrl(homeHref) },
+      { '@type': 'ListItem', position: 2, name: t.contact.breadcrumbCurrent, item: getAbsoluteUrl(contactHref) },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: t.meta.contact.title,
+    url: getAbsoluteUrl(contactHref),
+    inLanguage: lang === 'tr' ? 'tr-TR' : 'en-US',
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  page="contact"
+  title={t.meta.contact.title}
+  description={t.meta.contact.description}
+  jsonLd={jsonLd}
+>
+  <section class="page-header-band">
+    <div class="container">
+      <Breadcrumb
+        items={[
+          { label: t.contact.breadcrumbHome, href: homeHref },
+          { label: t.contact.breadcrumbCurrent },
+        ]}
+      />
+      <div class="contact-chip-wrap">
+        <span class="chip">
+          <Icon name="message-circle" size={15} />
+          <span>{t.contact.chip}</span>
+        </span>
+      </div>
+      <h1 class="page-header-band__title">{t.contact.title}</h1>
+      <p class="page-header-band__desc">{t.contact.desc}</p>
+    </div>
+  </section>
+
+  <section class="contact-main">
+    <div class="container contact-grid">
+      <!-- Form Card -->
+      <div class="contact-form-card">
+        <h2 class="contact-card-title">{t.contact.form.title}</h2>
+        <p class="contact-card-sub">{t.contact.form.subtitle}</p>
+
+        <form
+          class="contact-form"
+          novalidate
+          data-contact-form
+          data-err-name={t.contact.form.errors.name}
+          data-err-email={t.contact.form.errors.email}
+          data-err-phone={t.contact.form.errors.phone}
+          data-err-message={t.contact.form.errors.message}
+          data-err-consent={t.contact.form.errors.consent}
+        >
+          <div class="form-row-2">
+            <div class="field">
+              <label for="contact-name" class="field__label">
+                {t.contact.form.nameLabel} <span class="field__req" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                placeholder={t.contact.form.namePlaceholder}
+                aria-describedby="contact-name-error"
+                class="field__input"
+              />
+              <p id="contact-name-error" class="field__error" role="alert" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="contact-email" class="field__label">
+                {t.contact.form.emailLabel} <span class="field__req" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="contact-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                placeholder={t.contact.form.emailPlaceholder}
+                aria-describedby="contact-email-error"
+                class="field__input"
+              />
+              <p id="contact-email-error" class="field__error" role="alert" hidden></p>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="contact-phone" class="field__label">
+                {t.contact.form.phoneLabel}
+              </label>
+              <input
+                id="contact-phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                placeholder={t.contact.form.phonePlaceholder}
+                aria-describedby="contact-phone-error"
+                class="field__input"
+              />
+              <p id="contact-phone-error" class="field__error" role="alert" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="contact-topic" class="field__label">
+                {t.contact.form.topicLabel}
+              </label>
+              <select id="contact-topic" name="topic" class="field__input field__select">
+                {
+                  t.contact.form.topics.map((topic) => (
+                    <option value={topic.value}>{topic.label}</option>
+                  ))
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="contact-message" class="field__label">
+              {t.contact.form.messageLabel} <span class="field__req" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows="5"
+              required
+              placeholder={t.contact.form.messagePlaceholder}
+              aria-describedby="contact-message-error"
+              class="field__input field__textarea"
+            ></textarea>
+            <p id="contact-message-error" class="field__error" role="alert" hidden></p>
+          </div>
+
+          <div class="field field--checkbox">
+            <label class="checkbox-label" for="contact-consent">
+              <input
+                id="contact-consent"
+                name="consent"
+                type="checkbox"
+                required
+                aria-describedby="contact-consent-error"
+                class="checkbox-input"
+              />
+              <span class="checkbox-text">{t.contact.form.consentLabel}</span>
+            </label>
+            <p id="contact-consent-error" class="field__error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary btn--lg">
+              {t.contact.form.submit}
+            </button>
+          </div>
+        </form>
+
+        <!-- Success state -->
+        <div class="form-success" role="status" aria-live="polite" data-form-success hidden>
+          <span class="form-success__icon" aria-hidden="true">
+            <Icon name="check" size={24} strokeWidth={2.5} />
+          </span>
+          <h3 class="form-success__title">{t.contact.form.successTitle}</h3>
+          <p class="form-success__desc">{t.contact.form.successDesc}</p>
+          <button type="button" class="btn btn--secondary btn--sm" data-form-reset>
+            {t.contact.form.resetBtn}
+          </button>
+        </div>
+      </div>
+
+      <!-- Info + Decorative Warm-Glow Panel -->
+      <div class="contact-aside">
+        <div class="contact-info-card">
+          <h2 class="contact-card-title">{t.contact.info.title}</h2>
+
+          <ul class="info-list">
+            <li class="info-list__item">
+              <span class="icon-tile info-list__icon" aria-hidden="true">
+                <Icon name="map-pin" size={20} />
+              </span>
+              <div>
+                <p class="info-list__label">{t.contact.info.addressLabel}</p>
+                <p class="info-list__value">{t.contact.info.addressValue}</p>
+              </div>
+            </li>
+
+            <li class="info-list__item">
+              <span class="icon-tile info-list__icon" aria-hidden="true">
+                <Icon name="phone" size={20} />
+              </span>
+              <div>
+                <p class="info-list__label">{t.contact.info.phoneLabel}</p>
+                <a href="tel:+902120000000" class="info-list__link">{t.contact.info.phoneValue}</a>
+              </div>
+            </li>
+
+            <li class="info-list__item">
+              <span class="icon-tile info-list__icon" aria-hidden="true">
+                <Icon name="mail" size={20} />
+              </span>
+              <div>
+                <p class="info-list__label">{t.contact.info.emailLabel}</p>
+                <a href={`mailto:${t.contact.info.emailValue}`} class="info-list__link">
+                  {t.contact.info.emailValue}
+                </a>
+              </div>
+            </li>
+
+            <li class="info-list__item">
+              <span class="icon-tile info-list__icon" aria-hidden="true">
+                <Icon name="clock" size={20} />
+              </span>
+              <div>
+                <p class="info-list__label">{t.contact.info.hoursLabel}</p>
+                <p class="info-list__value">{t.contact.info.hoursValue}</p>
+              </div>
+            </li>
+          </ul>
+
+          <div class="social-block">
+            <p class="info-list__label">{t.contact.info.socialLabel}</p>
+            <div class="social-links">
+              <a href="https://instagram.com" rel="noopener noreferrer" target="_blank">Instagram</a>
+              <a href="https://x.com" rel="noopener noreferrer" target="_blank">X</a>
+              <a href="https://youtube.com" rel="noopener noreferrer" target="_blank">YouTube</a>
+              <a href="https://linkedin.com" rel="noopener noreferrer" target="_blank">LinkedIn</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decorative Warm-Glow Panel (instead of heavy map embed) -->
+        <aside class="warm-glow-panel">
+          <span class="warm-glow-panel__badge">
+            <Icon name="lightbulb" size={14} />
+            <span>{t.contact.info.panelBadge}</span>
+          </span>
+          <h3 class="warm-glow-panel__title">{t.contact.info.panelTitle}</h3>
+          <p class="warm-glow-panel__desc">{t.contact.info.panelDesc}</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const successBox = document.querySelector<HTMLElement>('[data-form-success]');
+  const resetBtn = document.querySelector<HTMLButtonElement>('[data-form-reset]');
+
+  if (form && successBox) {
+    // Pre-select topic from URL query parameter if provided (e.g., ?topic=paket)
+    const params = new URLSearchParams(window.location.search);
+    const topicParam = params.get('topic');
+    const topicSelect = form.querySelector<HTMLSelectElement>('#contact-topic');
+    if (topicParam && topicSelect) {
+      const hasOption = Array.from(topicSelect.options).some((opt) => opt.value === topicParam);
+      if (hasOption) topicSelect.value = topicParam;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const phoneRegex = /^[+\d][\d\s()-]{6,18}$/;
+
+    const setFieldError = (input: HTMLElement, errorEl: HTMLElement | null, message: string) => {
+      if (!errorEl) return;
+      if (message) {
+        input.setAttribute('aria-invalid', 'true');
+        input.classList.add('is-error');
+        errorEl.textContent = message;
+        errorEl.hidden = false;
+      } else {
+        input.removeAttribute('aria-invalid');
+        input.classList.remove('is-error');
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+      }
+    };
+
+    const nameInput = form.querySelector<HTMLInputElement>('#contact-name')!;
+    const emailInput = form.querySelector<HTMLInputElement>('#contact-email')!;
+    const phoneInput = form.querySelector<HTMLInputElement>('#contact-phone')!;
+    const messageInput = form.querySelector<HTMLTextAreaElement>('#contact-message')!;
+    const consentInput = form.querySelector<HTMLInputElement>('#contact-consent')!;
+
+    const validate = (): boolean => {
+      let firstInvalid: HTMLElement | null = null;
+
+      const nameVal = nameInput.value.trim();
+      const nameErr = nameVal.length < 2 ? (form.dataset.errName ?? '') : '';
+      setFieldError(nameInput, document.getElementById('contact-name-error'), nameErr);
+      if (nameErr && !firstInvalid) firstInvalid = nameInput;
+
+      const emailVal = emailInput.value.trim();
+      const emailErr = !emailRegex.test(emailVal) ? (form.dataset.errEmail ?? '') : '';
+      setFieldError(emailInput, document.getElementById('contact-email-error'), emailErr);
+      if (emailErr && !firstInvalid) firstInvalid = emailInput;
+
+      const phoneVal = phoneInput.value.trim();
+      const phoneErr = phoneVal && !phoneRegex.test(phoneVal) ? (form.dataset.errPhone ?? '') : '';
+      setFieldError(phoneInput, document.getElementById('contact-phone-error'), phoneErr);
+      if (phoneErr && !firstInvalid) firstInvalid = phoneInput;
+
+      const msgVal = messageInput.value.trim();
+      const msgErr = msgVal.length < 10 ? (form.dataset.errMessage ?? '') : '';
+      setFieldError(messageInput, document.getElementById('contact-message-error'), msgErr);
+      if (msgErr && !firstInvalid) firstInvalid = messageInput;
+
+      const consentErr = !consentInput.checked ? (form.dataset.errConsent ?? '') : '';
+      setFieldError(consentInput, document.getElementById('contact-consent-error'), consentErr);
+      if (consentErr && !firstInvalid) firstInvalid = consentInput;
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return false;
+      }
+      return true;
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (validate()) {
+        form.hidden = true;
+        successBox.hidden = false;
+        successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      form.reset();
+      form.hidden = false;
+      successBox.hidden = true;
+      nameInput.focus();
+    });
+  }
+</script>
+
+<style>
+  .contact-chip-wrap {
+    margin-top: 16px;
+  }
+
+  .contact-main {
+    padding-block: 48px 80px;
+    background-color: var(--color-white);
+  }
+
+  @media (min-width: 1024px) {
+    .contact-main {
+      padding-block: 64px 96px;
+    }
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 36px;
+    }
+  }
+
+  .contact-form-card,
+  .contact-info-card {
+    padding: 28px 22px;
+    border-radius: var(--radius-card-lg);
+    background-color: var(--color-white);
+    border: 1px solid rgba(207, 218, 216, 0.65);
+    box-shadow: var(--shadow-1);
+  }
+
+  @media (min-width: 768px) {
+    .contact-form-card,
+    .contact-info-card {
+      padding: 36px 32px;
+    }
+  }
+
+  .contact-card-title {
+    font-size: var(--text-h3);
+    line-height: var(--lh-h3);
+  }
+
+  .contact-card-sub {
+    margin-top: 8px;
+    font-size: var(--text-sm);
+    color: var(--color-gray);
+  }
+
+  .contact-form {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .contact-form[hidden] {
+    display: none;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  @media (min-width: 768px) {
+    .form-row-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field__label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+
+  .field__req {
+    color: var(--color-error);
+  }
+
+  /* Matches 03-Stil_Rehberi/stil_rehberi.jpg Section 4 */
+  .field__input {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    border-radius: var(--radius-input);
+    border: 2px solid var(--color-line);
+    background-color: var(--color-white);
+    color: var(--color-navy);
+    font-size: var(--text-body);
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .field__input::placeholder {
+    color: var(--color-mist);
+  }
+
+  .field__input:focus {
+    outline: none;
+    border-color: var(--color-sky);
+    box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.2);
+  }
+
+  .field__input.is-error {
+    border-color: var(--color-error);
+  }
+
+  .field__textarea {
+    min-height: 132px;
+    resize: vertical;
+  }
+
+  .field__error {
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--color-error);
+  }
+
+  .field__error[hidden] {
+    display: none;
+  }
+
+  .checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    min-height: 44px;
+    padding-top: 4px;
+  }
+
+  .checkbox-input {
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    accent-color: var(--color-mint);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .checkbox-text {
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--color-gray);
+  }
+
+  .form-actions {
+    margin-top: 6px;
+  }
+
+  .form-success {
+    margin-top: 24px;
+    padding: 28px 24px;
+    border-radius: var(--radius-card);
+    background-color: var(--color-ice);
+    border: 1.5px solid var(--color-mint);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .form-success[hidden] {
+    display: none;
+  }
+
+  .form-success__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: var(--color-mint);
+    color: var(--color-navy);
+  }
+
+  .form-success__title {
+    font-size: 1.375rem;
+  }
+
+  .form-success__desc {
+    color: var(--color-gray);
+    font-size: var(--text-body);
+  }
+
+  /* Aside Column */
+  .contact-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .info-list {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .info-list__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .info-list__icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .info-list__label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-gray);
+  }
+
+  .info-list__value,
+  .info-list__link {
+    margin-top: 2px;
+    display: inline-block;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+
+  .info-list__link:hover {
+    color: var(--color-link);
+    text-decoration: underline;
+  }
+
+  .social-block {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .social-links {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+
+  .social-links a {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-link);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .social-links a:hover {
+    text-decoration: underline;
+  }
+
+  /* Decorative Warm-Glow Panel */
+  .warm-glow-panel {
+    position: relative;
+    padding: 30px 28px;
+    border-radius: var(--radius-card-lg);
+    background:
+      radial-gradient(65% 85% at 88% 15%, rgba(255, 181, 71, 0.42) 0%, rgba(255, 181, 71, 0) 68%),
+      radial-gradient(50% 60% at 10% 100%, rgba(61, 190, 154, 0.22) 0%, rgba(61, 190, 154, 0) 70%),
+      linear-gradient(145deg, #1E2D3E 0%, #16222F 100%);
+    color: var(--color-white);
+    box-shadow: var(--shadow-2);
+    overflow: hidden;
+  }
+
+  .warm-glow-panel__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background-color: rgba(255, 255, 255, 0.12);
+    color: var(--color-glow-yellow);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .warm-glow-panel__title {
+    margin-top: 18px;
+    color: var(--color-white);
+    font-size: 1.375rem;
+    line-height: 1.3;
+  }
+
+  .warm-glow-panel__desc {
+    margin-top: 10px;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.78);
+  }
+</style>

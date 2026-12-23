@@ -1,0 +1,337 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Icon from '../components/Icon.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import { getAbsoluteUrl, getDict, getLocalizedPath, type Lang } from '../i18n';
+
+import adimKilitImg from '../assets/images/adim_kilit.jpg';
+import adimSalonImg from '../assets/images/adim_salon.jpg';
+import adimKemerImg from '../assets/images/adim_kemer.jpg';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getDict(lang);
+
+const homeHref = getLocalizedPath('home', lang);
+const howHref = getLocalizedPath('howItWorks', lang);
+
+const stepImages = [adimKilitImg, adimSalonImg, adimKemerImg];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t.howItWorks.breadcrumbHome, item: getAbsoluteUrl(homeHref) },
+      { '@type': 'ListItem', position: 2, name: t.howItWorks.breadcrumbCurrent, item: getAbsoluteUrl(howHref) },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: t.howItWorks.faq.items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  page="howItWorks"
+  title={t.meta.howItWorks.title}
+  description={t.meta.howItWorks.description}
+  jsonLd={jsonLd}
+>
+  <!-- Header Band -->
+  <section class="page-header-band">
+    <div class="container">
+      <Breadcrumb
+        items={[
+          { label: t.howItWorks.breadcrumbHome, href: homeHref },
+          { label: t.howItWorks.breadcrumbCurrent },
+        ]}
+      />
+      <div class="how-chip-wrap">
+        <span class="chip">
+          <Icon name="clock" size={15} />
+          <span>{t.howItWorks.chip}</span>
+        </span>
+      </div>
+      <h1 class="page-header-band__title">{t.howItWorks.title}</h1>
+      <p class="page-header-band__desc">{t.howItWorks.desc}</p>
+    </div>
+  </section>
+
+  <!-- Zigzag 3 Steps -->
+  <section class="zigzag-section">
+    <div class="container zigzag-list">
+      {
+        t.howItWorks.steps.map((step, idx) => {
+          const isReversed = idx === 1;
+          return (
+            <article class={`step-row ${isReversed ? 'step-row--reversed' : ''}`} data-reveal>
+              <div class="step-row__media">
+                <div class="step-row__photo-wrap">
+                  <Picture
+                    src={stepImages[idx]}
+                    alt={step.imgAlt}
+                    widths={[480, 720, 960]}
+                    sizes="(max-width: 1023px) calc(100vw - 40px), 540px"
+                    formats={['avif', 'webp']}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    class="step-row__photo"
+                  />
+                  <span class="step-row__badge" aria-hidden="true">
+                    {step.num}
+                  </span>
+                </div>
+              </div>
+
+              <div class="step-row__copy">
+                <h2 class="step-row__title">{step.title}</h2>
+                <p class="step-row__desc">{step.desc}</p>
+                <ul class="step-row__chips">
+                  {step.chips.map((chip) => (
+                    <li class="chip">{chip}</li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <!-- What Is Inside the App? -->
+  <section class="app-features-section" data-reveal>
+    <div class="container">
+      <h2 class="app-features__title">{t.howItWorks.appFeatures.title}</h2>
+      <div class="app-features__grid">
+        {
+          t.howItWorks.appFeatures.items.map((item) => (
+            <article class="app-feature-card card-hover">
+              <span class="icon-tile" aria-hidden="true">
+                <Icon name={item.icon} size={22} />
+              </span>
+              <h3 class="app-feature-card__title">{item.title}</h3>
+              <p class="app-feature-card__desc">{item.desc}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id={t.howItWorks.faq.id} class="faq-section" data-reveal>
+    <div class="container">
+      <h2 class="faq-section__title">{t.howItWorks.faq.title}</h2>
+      <FaqAccordion items={t.howItWorks.faq.items} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .how-chip-wrap {
+    margin-top: 16px;
+  }
+
+  .zigzag-section {
+    padding-block: 56px 76px;
+    background-color: var(--color-white);
+  }
+
+  @media (min-width: 1024px) {
+    .zigzag-section {
+      padding-block: 72px 96px;
+    }
+  }
+
+  .zigzag-list {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+
+  @media (min-width: 1024px) {
+    .zigzag-list {
+      gap: 72px;
+    }
+  }
+
+  .step-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .step-row {
+      grid-template-columns: minmax(0, 5.5fr) minmax(0, 5.5fr);
+      gap: 64px;
+    }
+
+    .step-row--reversed .step-row__media {
+      order: 2;
+    }
+
+    .step-row--reversed .step-row__copy {
+      order: 1;
+    }
+  }
+
+  .step-row__photo-wrap {
+    position: relative;
+    border-radius: var(--radius-card-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-2);
+    aspect-ratio: 16 / 9;
+  }
+
+  /* Design: 560 x 210 strip (8:3) on tablet and desktop */
+  @media (min-width: 768px) {
+    .step-row__photo-wrap {
+      aspect-ratio: 8 / 3;
+    }
+  }
+
+  .step-row__photo-wrap :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .step-row__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .step-row__badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--color-mint);
+    color: var(--color-navy);
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    box-shadow: var(--shadow-1);
+  }
+
+  .step-row__title {
+    font-size: var(--text-h3);
+    line-height: var(--lh-h3);
+  }
+
+  .step-row__desc {
+    margin-top: 12px;
+    max-width: 480px;
+    font-size: var(--text-body);
+    line-height: 1.6;
+    color: var(--color-gray);
+  }
+
+  .step-row__chips {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* App Features */
+  .app-features-section {
+    padding-block: 64px 72px;
+    background-color: var(--color-ice);
+  }
+
+  @media (min-width: 1024px) {
+    .app-features-section {
+      padding-block: 80px 88px;
+    }
+  }
+
+  .app-features__title {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .app-features__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .app-features__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .app-features__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+
+  .app-feature-card {
+    padding: 26px 22px;
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+    border: 1px solid rgba(207, 218, 216, 0.55);
+    box-shadow: var(--shadow-1);
+  }
+
+  .app-feature-card__title {
+    margin-top: 18px;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
+
+  .app-feature-card__desc {
+    margin-top: 8px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--color-gray);
+  }
+
+  /* FAQ */
+  .faq-section {
+    padding-block: 64px 80px;
+    background-color: var(--color-white);
+    scroll-margin-top: var(--header-height);
+  }
+
+  @media (min-width: 1024px) {
+    .faq-section {
+      padding-block: 84px 96px;
+    }
+  }
+
+  .faq-section__title {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+</style>
