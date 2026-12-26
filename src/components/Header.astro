@@ -16,6 +16,7 @@ const t = getDict(lang);
 const homeHref = getLocalizedPath('home', lang);
 const productsHref = getLocalizedPath('products', lang);
 const howHref = getLocalizedPath('howItWorks', lang);
+const simHref = getLocalizedPath('simulation', lang);
 const contactHref = getLocalizedPath('contact', lang);
 
 const isProductsActive = page === 'products' || page === 'productDetail';
@@ -106,6 +107,16 @@ const isProductsActive = page === 'products' || page === 'productDetail';
             aria-current={page === 'howItWorks' ? 'page' : undefined}
           >
             {t.nav.howItWorks}
+          </a>
+        </li>
+
+        <li>
+          <a
+            href={simHref}
+            class={`desktop-nav__link ${page === 'simulation' ? 'is-active' : ''}`}
+            aria-current={page === 'simulation' ? 'page' : undefined}
+          >
+            {t.nav.simulation}
           </a>
         </li>
 
@@ -231,6 +242,18 @@ const isProductsActive = page === 'products' || page === 'productDetail';
         <span class="m-nav-card__left">
           <Icon name="play" size={19} />
           <span>{t.nav.howItWorks}</span>
+        </span>
+        <Icon name="arrow-right" size={18} class="m-nav-card__arrow" />
+      </a>
+
+      <a
+        href={simHref}
+        class={`m-nav-card ${page === 'simulation' ? 'is-active' : ''}`}
+        aria-current={page === 'simulation' ? 'page' : undefined}
+      >
+        <span class="m-nav-card__left">
+          <Icon name="sparkles" size={19} />
+          <span>{t.nav.simulation}</span>
         </span>
         <Icon name="arrow-right" size={18} class="m-nav-card__arrow" />
       </a>

@@ -56,12 +56,17 @@ const tEn = getDict('en');
         <a href={getLocalizedPath('products', 'tr')} class="btn btn--secondary btn--lg">
           {t.notFound.productsTr}
         </a>
+        <a href={getLocalizedPath('simulation', 'tr')} class="btn btn--secondary btn--lg">
+          {t.notFound.simulationTr}
+        </a>
       </div>
 
       <div class="nf-en-links" lang="en">
         <a href={getLocalizedPath('home', 'en')}>{t.notFound.homeEn}</a>
         <span aria-hidden="true">•</span>
         <a href={getLocalizedPath('products', 'en')}>{t.notFound.productsEn}</a>
+        <span aria-hidden="true">•</span>
+        <a href={getLocalizedPath('simulation', 'en')}>{t.notFound.simulationEn}</a>
       </div>
     </div>
   </section>

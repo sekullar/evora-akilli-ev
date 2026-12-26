@@ -10,6 +10,7 @@
 - Home: `/` (TR), `/en/` (EN) — Overview of the Evora ecosystem, interactive living room light switch demo, 3-step setup, mobile app showcase, and sample customer testimonials.
 - Products: `/urunler/` (TR), `/en/products/` (EN) — Filterable catalog of all 5 Evora devices plus the Evora Starter Pack (`Evora Başlangıç Paketi`, 20% bundle savings).
 - How It Works: `/nasil-calisir/` (TR), `/en/how-it-works/` (EN) — 3-step wire-free setup guide (Place, Pair via QR code, Create Scene), mobile app features, and Frequently Asked Questions (`#sss` / `#faq`).
+- Try It (Interactive Home Simulation): `/deneme/` (TR), `/en/try/` (EN) — Interactive isometric living room simulation with 9 controllable devices (light, curtains, AC, thermostat, camera, lock, smart plug/TV, washer, robot vacuum), 4 preset scenarios, day/night toggle, and live power/temperature demo metrics.
 - Contact: `/iletisim/` (TR), `/en/contact/` (EN) — Front-end demo contact form and placeholder contact details (`info@evora.com`, `+90 212 000 00 00`, Istanbul, Turkey).
 
 ## Products

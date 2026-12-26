@@ -12,6 +12,7 @@ const ROUTE_PAIRS = [
   ['/urunler/akilli-priz/', '/en/products/akilli-priz/'],
   ['/urunler/akilli-kilit/', '/en/products/akilli-kilit/'],
   ['/nasil-calisir/', '/en/how-it-works/'],
+  ['/deneme/', '/en/try/'],
   ['/iletisim/', '/en/contact/'],
 ];
 

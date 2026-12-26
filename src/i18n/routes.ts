@@ -1,6 +1,13 @@
 export type Lang = 'tr' | 'en';
 
-export type PageKey = 'home' | 'products' | 'productDetail' | 'howItWorks' | 'contact' | 'notFound';
+export type PageKey =
+  | 'home'
+  | 'products'
+  | 'productDetail'
+  | 'howItWorks'
+  | 'simulation'
+  | 'contact'
+  | 'notFound';
 
 export const SITE_URL = (import.meta.env.SITE ?? 'https://evora-akilli-ev.vercel.app').replace(/\/$/, '');
 
@@ -23,6 +30,7 @@ export const ROUTE_TABLE: Record<Exclude<PageKey, 'productDetail' | 'notFound'>,
   home: { tr: '/', en: '/en/' },
   products: { tr: '/urunler/', en: '/en/products/' },
   howItWorks: { tr: '/nasil-calisir/', en: '/en/how-it-works/' },
+  simulation: { tr: '/deneme/', en: '/en/try/' },
   contact: { tr: '/iletisim/', en: '/en/contact/' },
 };
 
