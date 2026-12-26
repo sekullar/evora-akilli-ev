@@ -29,6 +29,23 @@
   --surface-peach-top: #FFE0B0;
   --surface-peach-bot: #FFF0D4;
 
+  /* Simulation scene & surface tokens */
+  --color-led-off: #9FB1BF;
+  --color-lamp-shade-off: #E7EEF0;
+  --color-lamp-shade-top: #FFDEAD;
+  --color-lamp-shade-side: #E1C293;
+  --color-ac-cool: #BFE0F5;
+  --color-window-night: #2A3F5A;
+  --color-tv-off: #0F1A26;
+  --color-washer-idle: #3A4B5E;
+  --color-sim-bg: #F3F8F7;
+  --color-sim-border: rgba(207, 218, 216, 0.6);
+  --color-sim-divider: rgba(207, 218, 216, 0.45);
+  --color-sim-halo: rgba(61, 190, 154, 0.34);
+  --color-sim-cta-dark-1: #1E2D3D;
+  --color-sim-cta-dark-2: #16222F;
+  --color-sim-cta-dark-3: #131E2A;
+
   /* Typography */
   --font-heading: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;

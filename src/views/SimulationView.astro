@@ -1,0 +1,1814 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import SimRoom from '../components/SimRoom.astro';
+import { getAbsoluteUrl, getDict, getLocalizedPath, type Lang } from '../i18n';
+import type { IconName } from '../data/iconTypes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = getDict(lang);
+const sim = t.simulation;
+
+const homeHref = getLocalizedPath('home', lang);
+const simHref = getLocalizedPath('simulation', lang);
+const productsHref = getLocalizedPath('products', lang);
+const contactHref = getLocalizedPath('contact', lang);
+
+type DeviceId =
+  | 'light'
+  | 'curtain'
+  | 'ac'
+  | 'thermostat'
+  | 'camera'
+  | 'lock'
+  | 'plug'
+  | 'washer'
+  | 'robot';
+
+type ScenarioId = 'home' | 'night' | 'away' | 'cleaning';
+
+const SCENARIOS: { id: ScenarioId; icon: IconName; label: string }[] = [
+  { id: 'home', icon: 'house', label: sim.scenarios.home },
+  { id: 'night', icon: 'moon', label: sim.scenarios.night },
+  { id: 'away', icon: 'lock', label: sim.scenarios.away },
+  { id: 'cleaning', icon: 'bot', label: sim.scenarios.cleaning },
+];
+
+const DEVICES: {
+  id: DeviceId;
+  icon: IconName;
+  name: string;
+  initialStatus: string;
+  initialChecked: boolean;
+  detailCard?: string;
+}[] = [
+  {
+    id: 'light',
+    icon: 'lightbulb',
+    name: sim.devices.light,
+    initialStatus: sim.status.lightOn.replace('{pct}', '80'),
+    initialChecked: true,
+  },
+  {
+    id: 'curtain',
+    icon: 'blinds',
+    name: sim.devices.curtain,
+    initialStatus: sim.status.curtainOpen.replace('{pct}', '100'),
+    initialChecked: true,
+    detailCard: 'curtain',
+  },
+  {
+    id: 'ac',
+    icon: 'snowflake',
+    name: sim.devices.ac,
+    initialStatus: sim.status.acCool.replace('{temp}', '24'),
+    initialChecked: true,
+    detailCard: 'ac',
+  },
+  {
+    id: 'thermostat',
+    icon: 'thermometer',
+    name: sim.devices.thermostat,
+    initialStatus: sim.status.thermoTarget.replace('{temp}', '22'),
+    initialChecked: true,
+    detailCard: 'thermostat',
+  },
+  {
+    id: 'camera',
+    icon: 'camera',
+    name: sim.devices.camera,
+    initialStatus: sim.status.cameraOn,
+    initialChecked: true,
+  },
+  {
+    id: 'lock',
+    icon: 'lock',
+    name: sim.devices.lock,
+    initialStatus: sim.status.lockLocked,
+    initialChecked: true,
+  },
+  {
+    id: 'plug',
+    icon: 'plug',
+    name: sim.devices.plug,
+    initialStatus: sim.status.plugOff,
+    initialChecked: false,
+  },
+  {
+    id: 'washer',
+    icon: 'washing-machine',
+    name: sim.devices.washer,
+    initialStatus: sim.status.washerIdle,
+    initialChecked: false,
+    detailCard: 'washer',
+  },
+  {
+    id: 'robot',
+    icon: 'bot',
+    name: sim.devices.robot,
+    initialStatus: sim.status.robotDocked,
+    initialChecked: false,
+  },
+];
+
+// Client-side localized strings payload (no hardcoded strings in simulation.ts)
+const simClientDict = {
+  lang,
+  devices: sim.devices,
+  status: sim.status,
+  metrics: sim.metrics,
+  controls: {
+    degreeValueText: sim.controls.degreeValueText,
+    percentValueText: sim.controls.percentValueText,
+    washerMinUnit: sim.controls.washerMinUnit,
+    washerStart: sim.controls.washerStart,
+    washerStop: sim.controls.washerStop,
+  },
+  hotspotAria: sim.hotspotAria,
+  toasts: sim.toasts,
+  summary: sim.summary,
+};
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: t.meta.simulation.title,
+    description: t.meta.simulation.description,
+    url: getAbsoluteUrl(simHref),
+    inLanguage: lang,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: sim.breadcrumbHome, item: getAbsoluteUrl(homeHref) },
+      { '@type': 'ListItem', position: 2, name: sim.breadcrumbCurrent, item: getAbsoluteUrl(simHref) },
+    ],
+  },
+];
+
+const initialCurtainReadout = lang === 'tr' ? '%100' : '100%';
+---
+
+<BaseLayout
+  lang={lang}
+  page="simulation"
+  title={t.meta.simulation.title}
+  description={t.meta.simulation.description}
+  jsonLd={jsonLd}
+>
+  <div class="sim-page" data-sim-root>
+    <script
+      type="application/json"
+      id="sim-i18n-data"
+      set:html={JSON.stringify(simClientDict)}
+    />
+
+    <!-- 1. Page Header Block -->
+    <section class="sim-header">
+      <div class="container sim-header__inner">
+        <div class="sim-header__copy">
+          <span class="sim-eyebrow">
+            <Icon name="sparkles" size={14} />
+            <span>{sim.eyebrow}</span>
+          </span>
+          <h1 class="sim-header__title">{sim.title}</h1>
+          <p class="sim-header__desc">{sim.desc}</p>
+        </div>
+
+        <aside class="sim-info-card" aria-label={sim.infoCardTitle}>
+          <span class="sim-info-card__icon" aria-hidden="true">
+            <Icon name="zap" size={18} />
+          </span>
+          <div class="sim-info-card__body">
+            <p class="sim-info-card__title">{sim.infoCardTitle}</p>
+            <p class="sim-info-card__desc">{sim.infoCardDesc}</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. Scenario Chips Row -->
+    <section class="sim-scenarios" aria-label={sim.scenarioGroupAria}>
+      <div class="container sim-scenarios__inner">
+        <span class="sim-scenarios__label" id="sim-scenario-label">{sim.scenarioLabel}</span>
+        <div
+          class="sim-scenarios__list"
+          role="radiogroup"
+          aria-labelledby="sim-scenario-label"
+          data-radio-group="scenario"
+        >
+          {
+            SCENARIOS.map((sc, idx) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked={idx === 0 ? 'true' : 'false'}
+                tabindex={idx === 0 ? 0 : -1}
+                class={`sim-scenario-chip ${idx === 0 ? 'is-active' : ''}`}
+                data-scenario={sc.id}
+              >
+                <Icon name={sc.icon} size={16} />
+                <span>{sc.label}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Main Two-Column Stage + Device List -->
+    <section class="sim-main" aria-label={sim.roomTitle}>
+      <div class="container sim-main__grid">
+        <!-- Stage Card (columns 1-7 = 690px) -->
+        <div class="sim-card sim-stage-card">
+          <div class="sim-stage-card__head">
+            <div class="sim-stage-card__titles">
+              <h2 class="sim-card__title">{sim.roomTitle}</h2>
+              <p class="sim-live-tag">
+                <span class="sim-live-tag__dot" aria-hidden="true" />
+                <span>{sim.liveLabel}</span>
+              </p>
+            </div>
+
+            <div
+              class="sim-daynight"
+              role="radiogroup"
+              aria-label={sim.dayNightAria}
+              data-radio-group="daynight"
+            >
+              <button
+                type="button"
+                role="radio"
+                aria-checked="true"
+                tabindex={0}
+                class="sim-daynight__btn is-active"
+                data-mode-btn="day"
+              >
+                <Icon name="sun" size={16} />
+                <span class="sim-daynight__text">{sim.dayLabel}</span>
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                tabindex={-1}
+                class="sim-daynight__btn"
+                data-mode-btn="night"
+              >
+                <Icon name="moon" size={16} />
+                <span class="sim-daynight__text">{sim.nightLabel}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sim-stage-card__scene">
+            <SimRoom lang={lang} />
+          </div>
+
+          <!-- Visually-hidden polite scene state summary for screen readers -->
+          <p class="sr-only" aria-live="polite" data-sim-summary></p>
+
+          <!-- 4 Metrics Row -->
+          <div class="sim-metrics" role="list">
+            <div class="sim-metric" role="listitem">
+              <span class="sim-metric__icon" aria-hidden="true">
+                <Icon name="thermometer" size={17} />
+              </span>
+              <div class="sim-metric__body">
+                <span class="sim-metric__value" data-metric="indoor">22.0°C</span>
+                <span class="sim-metric__label">{sim.metrics.indoorLabel}</span>
+              </div>
+            </div>
+
+            <div class="sim-metric" role="listitem" title={sim.metrics.estimateNote}>
+              <span class="sim-metric__icon" aria-hidden="true">
+                <Icon name="zap" size={17} />
+              </span>
+              <div class="sim-metric__body">
+                <span class="sim-metric__value" data-metric="power">955 W</span>
+                <span class="sim-metric__label">
+                  <span class="sim-metric__label-full">{sim.metrics.powerLabel}</span>
+                  <span class="sim-metric__label-short">{sim.metrics.powerLabelShort}</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="sim-metric" role="listitem" title={sim.metrics.estimateNote}>
+              <span class="sim-metric__icon" aria-hidden="true">
+                <Icon name="leaf" size={17} />
+              </span>
+              <div class="sim-metric__body">
+                <span class="sim-metric__value" data-metric="savings">₺0</span>
+                <span class="sim-metric__label">{sim.metrics.savingsLabel}</span>
+              </div>
+            </div>
+
+            <div class="sim-metric" role="listitem">
+              <span class="sim-metric__icon" aria-hidden="true">
+                <Icon name="shield-check" size={17} />
+              </span>
+              <div class="sim-metric__body">
+                <span class="sim-metric__value sim-metric__value--security" data-metric="security">
+                  <span class="sim-metric__sec-dot" data-security-dot hidden aria-hidden="true" />
+                  <span data-security-text>{sim.metrics.locked}</span>
+                </span>
+                <span class="sim-metric__label">{sim.metrics.securityLabel}</span>
+              </div>
+            </div>
+          </div>
+          <p class="sr-only">{sim.metrics.estimateNote}</p>
+        </div>
+
+        <!-- Device List Card (columns 8-12 = 486px) -->
+        <div class="sim-card sim-devices-card">
+          <div class="sim-devices-card__handle" aria-hidden="true" />
+          <div class="sim-devices-card__head">
+            <h2 class="sim-card__title">{sim.devicesTitle}</h2>
+            <span class="sim-devices-card__count">{sim.devicesCount}</span>
+          </div>
+
+          <ul class="sim-device-list">
+            {
+              DEVICES.map((dev, idx) => (
+                <li
+                  class={`sim-device-row ${idx === 0 ? 'is-selected' : ''} ${dev.initialChecked ? 'is-on' : ''}`}
+                  data-device-row={dev.id}
+                >
+                  <button
+                    type="button"
+                    class="sim-device-row__select"
+                    data-select-device={dev.id}
+                  >
+                    <span class="sim-device-row__icon" aria-hidden="true">
+                      <Icon name={dev.icon} size={18} />
+                    </span>
+                    <span class="sim-device-row__meta">
+                      <span class="sim-device-row__name">{dev.name}</span>
+                      <span class="sim-device-row__status" data-device-status={dev.id}>
+                        {dev.initialStatus}
+                      </span>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={dev.initialChecked ? 'true' : 'false'}
+                    aria-label={dev.name}
+                    class="sim-switch"
+                    data-device-switch={dev.id}
+                  >
+                    <span class="sim-switch__knob" aria-hidden="true" />
+                  </button>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Four Detail Cards (3 columns each = 282px) -->
+    <section class="sim-details" aria-label={sim.devicesTitle}>
+      <div class="container sim-details__grid">
+        <!-- Card 1: Thermostat -->
+        <article class="sim-detail-card" data-detail-card="thermostat">
+          <div class="sim-detail-card__head">
+            <span class="sim-detail-card__icon" aria-hidden="true">
+              <Icon name="thermometer" size={16} />
+            </span>
+            <h3 class="sim-detail-card__title">{sim.devices.thermostat}</h3>
+          </div>
+
+          <p class="sim-detail-card__sub">{sim.controls.thermostatTarget}</p>
+
+          <div class="sim-thermo-readout-row">
+            <span class="sim-big-value" data-thermo-value>22°C</span>
+            <div class="sim-stepper">
+              <button
+                type="button"
+                class="sim-step-btn"
+                data-thermo-step="-1"
+                aria-label={sim.controls.decreaseTemp}
+              >
+                <Icon name="minus" size={16} />
+              </button>
+              <button
+                type="button"
+                class="sim-step-btn"
+                data-thermo-step="1"
+                aria-label={sim.controls.increaseTemp}
+              >
+                <Icon name="plus" size={16} />
+              </button>
+            </div>
+          </div>
+
+          <div class="sim-slider-wrap">
+            <input
+              type="range"
+              class="sim-range"
+              min="16"
+              max="30"
+              step="1"
+              value="22"
+              aria-label={sim.controls.thermostatTarget}
+              aria-valuetext={sim.controls.degreeValueText.replace('{val}', '22')}
+              data-thermo-slider
+              style="--range-pct: 42.86%;"
+            />
+            <div class="sim-slider-bounds" aria-hidden="true">
+              <span>16°</span>
+              <span>30°</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: AC -->
+        <article class="sim-detail-card" data-detail-card="ac">
+          <div class="sim-detail-card__head">
+            <span class="sim-detail-card__icon" aria-hidden="true">
+              <Icon name="snowflake" size={16} />
+            </span>
+            <h3 class="sim-detail-card__title">{sim.devices.ac}</h3>
+          </div>
+
+          <div
+            class="sim-ac-modes"
+            role="radiogroup"
+            aria-label={sim.controls.acModeAria}
+            data-radio-group="ac-mode"
+          >
+            <button
+              type="button"
+              role="radio"
+              aria-checked="true"
+              tabindex={0}
+              class="sim-pill-btn is-active"
+              data-ac-mode="cool"
+            >
+              {sim.controls.acModes.cool}
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              tabindex={-1}
+              class="sim-pill-btn"
+              data-ac-mode="heat"
+            >
+              {sim.controls.acModes.heat}
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              tabindex={-1}
+              class="sim-pill-btn"
+              data-ac-mode="fan"
+            >
+              {sim.controls.acModes.fan}
+            </button>
+          </div>
+
+          <div class="sim-ac-bottom">
+            <div class="sim-ac-temp">
+              <p class="sim-detail-card__sub">{sim.controls.thermostatTarget}</p>
+              <div class="sim-ac-temp__row">
+                <span class="sim-med-value" data-ac-temp-value>24°C</span>
+                <div class="sim-stepper sim-stepper--compact">
+                  <button
+                    type="button"
+                    class="sim-step-btn sim-step-btn--sm"
+                    data-ac-step="-1"
+                    aria-label={sim.controls.acDecreaseTemp}
+                  >
+                    <Icon name="minus" size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    class="sim-step-btn sim-step-btn--sm"
+                    data-ac-step="1"
+                    aria-label={sim.controls.acIncreaseTemp}
+                  >
+                    <Icon name="plus" size={13} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-fan-wrap">
+              <div
+                class="sim-fan-bars"
+                role="radiogroup"
+                aria-label={sim.controls.fanSpeedAria}
+                data-radio-group="ac-fan"
+              >
+                {
+                  [1, 2, 3].map((lvl) => (
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={lvl === 2 ? 'true' : 'false'}
+                      tabindex={lvl === 2 ? 0 : -1}
+                      aria-label={sim.controls.fanLevel.replace('{level}', String(lvl))}
+                      class={`sim-fan-bar sim-fan-bar--${lvl} ${lvl <= 2 ? 'is-filled' : ''}`}
+                      data-ac-fan={lvl}
+                    >
+                      <span class="sim-fan-bar__pill" aria-hidden="true" />
+                    </button>
+                  ))
+                }
+              </div>
+              <span class="sim-fan-label">{sim.controls.fanSpeedLabel}</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Curtain -->
+        <article class="sim-detail-card" data-detail-card="curtain">
+          <div class="sim-detail-card__head">
+            <span class="sim-detail-card__icon" aria-hidden="true">
+              <Icon name="blinds" size={16} />
+            </span>
+            <h3 class="sim-detail-card__title">{sim.devices.curtain}</h3>
+          </div>
+
+          <p class="sim-detail-card__sub">{sim.controls.curtainOpenness}</p>
+          <span class="sim-big-value" data-curtain-value>{initialCurtainReadout}</span>
+
+          <div class="sim-slider-wrap sim-slider-wrap--tight">
+            <input
+              type="range"
+              class="sim-range"
+              min="0"
+              max="100"
+              step="5"
+              value="100"
+              aria-label={sim.controls.curtainOpenness}
+              aria-valuetext={sim.controls.percentValueText.replace('{val}', '100')}
+              data-curtain-slider
+              style="--range-pct: 100%;"
+            />
+          </div>
+
+          <div class="sim-curtain-actions">
+            <button type="button" class="sim-action-btn sim-action-btn--outline" data-curtain-btn="0">
+              {sim.controls.curtainClose}
+            </button>
+            <button type="button" class="sim-action-btn sim-action-btn--mint" data-curtain-btn="100">
+              {sim.controls.curtainOpen}
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 4: Washer -->
+        <article class="sim-detail-card" data-detail-card="washer">
+          <div class="sim-detail-card__head">
+            <span class="sim-detail-card__icon" aria-hidden="true">
+              <Icon name="washing-machine" size={16} />
+            </span>
+            <h3 class="sim-detail-card__title">{sim.devices.washer}</h3>
+          </div>
+
+          <label class="sim-detail-card__sub" for="sim-washer-program">
+            {sim.controls.washerProgramLabel}
+          </label>
+          <div class="sim-select-wrap">
+            <select id="sim-washer-program" class="sim-select" data-washer-program>
+              <option value="quick30" selected>{sim.controls.programs.quick30}</option>
+              <option value="eco40">{sim.controls.programs.eco40}</option>
+              <option value="cotton60">{sim.controls.programs.cotton60}</option>
+            </select>
+            <span class="sim-select__chevron" aria-hidden="true">
+              <Icon name="chevron-down" size={16} />
+            </span>
+          </div>
+
+          <div class="sim-washer-bottom">
+            <div>
+              <p class="sim-detail-card__sub">{sim.controls.washerRemainingLabel}</p>
+              <span class="sim-med-value" data-washer-remaining>
+                38 {sim.controls.washerMinUnit}
+              </span>
+            </div>
+            <button type="button" class="sim-action-btn sim-action-btn--mint" data-washer-toggle>
+              {sim.controls.washerStart}
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. CTA Band -->
+    <section class="sim-cta-section">
+      <div class="container">
+        <div class="sim-cta-card">
+          <div class="sim-cta-card__copy">
+            <h2 class="sim-cta-card__title">{sim.cta.title}</h2>
+            <p class="sim-cta-card__sub">{sim.cta.subtitle}</p>
+          </div>
+          <div class="sim-cta-card__actions">
+            <a href={productsHref} class="btn sim-cta-btn--white">
+              {sim.cta.productsBtn}
+            </a>
+            <a href={contactHref} class="btn btn--primary">
+              {sim.cta.startBtn}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accessible Toast Region -->
+    <div
+      class="sim-toast-stack"
+      role="region"
+      aria-live="polite"
+      aria-label={sim.toasts.regionAria}
+      data-sim-toasts
+    ></div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initSimulation } from '../scripts/simulation';
+  initSimulation();
+</script>
+
+<style>
+  .sim-page {
+    position: relative;
+    padding-bottom: 56px;
+    background:
+      radial-gradient(50% 420px at 8% 4%, rgba(221, 243, 236, 0.85) 0%, rgba(243, 248, 247, 0) 75%),
+      radial-gradient(45% 420px at 94% 94%, rgba(255, 217, 160, 0.48) 0%, rgba(255, 217, 160, 0) 72%),
+      var(--color-sim-bg);
+  }
+
+  /* ---- 1. Header Block ---- */
+  .sim-header {
+    padding-top: 24px;
+    padding-bottom: 20px;
+  }
+
+  @media (min-width: 1024px) {
+    .sim-header {
+      padding-top: 38px;
+      padding-bottom: 28px;
+    }
+  }
+
+  .sim-header__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  @media (min-width: 1024px) {
+    .sim-header__inner {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 32px;
+    }
+  }
+
+  .sim-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-mint-tint);
+    color: var(--color-navy);
+    font-size: 11px;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .sim-header__title {
+    margin-top: 12px;
+    font-size: clamp(2.125rem, 1.7rem + 1.8vw, 3.125rem);
+    line-height: 1.12;
+  }
+
+  .sim-header__desc {
+    margin-top: 10px;
+    max-width: 540px;
+    font-size: var(--text-body);
+    line-height: 1.55;
+    color: var(--color-gray);
+  }
+
+  .sim-info-card {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .sim-info-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 22px;
+      padding: 15px 20px;
+      border-radius: 18px;
+      background-color: var(--color-white);
+      border: 1px solid var(--color-sim-border);
+      box-shadow: var(--shadow-1);
+      flex-shrink: 0;
+    }
+  }
+
+  .sim-info-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--color-mint-tint);
+    color: var(--color-navy);
+    flex-shrink: 0;
+  }
+
+  .sim-info-card__title {
+    font-family: var(--font-heading);
+    font-size: var(--text-sm);
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--color-navy);
+  }
+
+  .sim-info-card__desc {
+    margin-top: 2px;
+    font-size: var(--text-xs);
+    line-height: 1.35;
+    color: var(--color-gray);
+  }
+
+  /* ---- 2. Scenario Chips Row ---- */
+  .sim-scenarios {
+    margin-bottom: 18px;
+  }
+
+  @media (min-width: 1024px) {
+    .sim-scenarios {
+      margin-bottom: 22px;
+    }
+  }
+
+  .sim-scenarios__inner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .sim-scenarios__label {
+    display: none;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-gray);
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 768px) {
+    .sim-scenarios__label {
+      display: inline;
+    }
+  }
+
+  .sim-scenarios__list {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-block: 3px;
+    width: 100%;
+  }
+
+  .sim-scenarios__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sim-scenario-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line);
+    background-color: var(--color-white);
+    color: var(--color-navy);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-1);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (min-width: 1024px) {
+    .sim-scenario-chip {
+      min-height: 40px;
+      padding: 8px 17px;
+      font-size: 13.5px;
+    }
+  }
+
+  .sim-scenario-chip:hover {
+    border-color: var(--color-mint);
+  }
+
+  .sim-scenario-chip.is-active {
+    background-color: var(--color-mint);
+    border-color: var(--color-mint);
+    color: var(--color-navy);
+  }
+
+  /* ---- 3. Main Grid (12-column desktop: 7 + 5) ---- */
+  .sim-main__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  @media (min-width: 1024px) {
+    .sim-main__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--gutter-desktop);
+      align-items: stretch;
+    }
+
+    .sim-stage-card {
+      grid-column: 1 / span 7;
+    }
+
+    .sim-devices-card {
+      grid-column: 8 / span 5;
+    }
+  }
+
+  .sim-card {
+    background-color: var(--color-white);
+    border-radius: var(--radius-card-lg);
+    border: 1px solid var(--color-sim-border);
+    box-shadow: var(--shadow-2);
+  }
+
+  /* Stage Card */
+  .sim-stage-card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 16px 16px;
+  }
+
+  @media (min-width: 768px) {
+    .sim-stage-card {
+      padding: 24px 24px 20px;
+    }
+  }
+
+  .sim-stage-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .sim-card__title {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+
+  .sim-live-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--color-gray);
+  }
+
+  .sim-live-tag__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--color-mint);
+  }
+
+  /* Day/Night Segmented Radio Control */
+  .sim-daynight {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line);
+    background-color: var(--color-white);
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .sim-daynight__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 40px;
+    min-height: 36px;
+    padding: 6px 11px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-gray);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .sim-daynight__btn:hover {
+    color: var(--color-navy);
+  }
+
+  .sim-daynight__btn.is-active {
+    background-color: var(--color-mint-tint);
+    color: var(--color-navy);
+  }
+
+  .sim-daynight__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (min-width: 520px) {
+    .sim-daynight__btn {
+      padding: 6px 14px;
+    }
+
+    .sim-daynight__text {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+      white-space: nowrap;
+    }
+  }
+
+  .sim-stage-card__scene {
+    margin: 8px -10px 10px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  @media (min-width: 640px) {
+    .sim-stage-card__scene {
+      margin: 8px 0 10px;
+    }
+  }
+
+  /* 4 Metrics Row */
+  .sim-metrics {
+    display: grid;
+    grid-template-columns: 1fr 0.92fr 1.38fr 0.85fr;
+    gap: 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-sim-divider);
+  }
+
+  @media (min-width: 640px) {
+    .sim-metrics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 16px;
+    }
+  }
+
+  .sim-metric {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .sim-metric__icon {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--color-mint-tint);
+    color: var(--color-navy);
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 640px) {
+    .sim-metric__icon {
+      display: inline-flex;
+    }
+  }
+
+  .sim-metric__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .sim-metric__value {
+    font-family: var(--font-heading);
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    font-weight: 800;
+    color: var(--color-navy);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 768px) {
+    .sim-metric__value {
+      font-size: 1rem;
+    }
+  }
+
+  .sim-metric__value--security {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sim-metric__sec-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--color-amber);
+    flex-shrink: 0;
+  }
+
+  .sim-metric__sec-dot[hidden] {
+    display: none;
+  }
+
+  .sim-metric__label {
+    font-size: 11px;
+    line-height: 1.25;
+    color: var(--color-gray);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (min-width: 768px) {
+    .sim-metric__label {
+      font-size: 12px;
+    }
+  }
+
+  .sim-metric__label-full {
+    display: none;
+  }
+
+  .sim-metric__label-short {
+    display: inline;
+  }
+
+  @media (min-width: 640px) {
+    .sim-metric__label-full {
+      display: inline;
+    }
+
+    .sim-metric__label-short {
+      display: none;
+    }
+  }
+
+  /* ---- Device List Card ---- */
+  .sim-devices-card {
+    padding: 12px 14px 16px;
+    border-radius: 26px 26px 20px 20px;
+  }
+
+  @media (min-width: 1024px) {
+    .sim-devices-card {
+      padding: 22px 18px 16px;
+      border-radius: var(--radius-card-lg);
+    }
+  }
+
+  .sim-devices-card__handle {
+    width: 44px;
+    height: 4px;
+    margin: 0 auto 12px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-line);
+  }
+
+  @media (min-width: 1024px) {
+    .sim-devices-card__handle {
+      display: none;
+    }
+  }
+
+  .sim-devices-card__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-inline: 6px;
+    margin-bottom: 10px;
+  }
+
+  .sim-devices-card__count {
+    font-size: var(--text-xs);
+    color: var(--color-gray);
+    font-weight: 500;
+  }
+
+  .sim-device-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .sim-device-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 14px;
+    border-bottom: 1px solid var(--color-sim-divider);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .sim-device-row:last-child,
+  .sim-device-row.is-selected {
+    border-bottom-color: transparent;
+  }
+
+  .sim-device-row.is-selected {
+    background-color: var(--color-mint-tint);
+  }
+
+  .sim-device-row__select {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+
+  .sim-device-row__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--color-ice);
+    color: var(--color-navy);
+    flex-shrink: 0;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .sim-device-row.is-on .sim-device-row__icon {
+    background-color: var(--color-mint-tint);
+  }
+
+  .sim-device-row.is-selected .sim-device-row__icon {
+    background-color: var(--color-white);
+  }
+
+  .sim-device-row__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .sim-device-row__name {
+    font-size: var(--text-sm);
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--color-navy);
+  }
+
+  .sim-device-row__status {
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--color-gray);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Switch control */
+  .sim-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 48px;
+    height: 28px;
+    padding: 3px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-mint);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color var(--dur-mid) var(--ease-out);
+  }
+
+  .sim-switch::before {
+    content: '';
+    position: absolute;
+    inset: -8px -4px;
+  }
+
+  .sim-switch[aria-checked='false'] {
+    background-color: var(--color-line);
+  }
+
+  .sim-switch__knob {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: var(--color-white);
+    box-shadow: var(--shadow-1);
+    transform: translateX(20px);
+    transition: transform var(--dur-mid) var(--ease-card);
+  }
+
+  .sim-switch[aria-checked='false'] .sim-switch__knob {
+    transform: translateX(0);
+  }
+
+  /* ---- 4. Detail Cards (4 equal 3-col cards on desktop, 2x2 tablet, 1-col mobile) ---- */
+  .sim-details {
+    margin-top: 22px;
+  }
+
+  .sim-details__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .sim-details__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .sim-details__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--gutter-desktop);
+    }
+  }
+
+  .sim-detail-card {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    border-radius: var(--radius-card);
+    background-color: var(--color-white);
+    border: 1px solid var(--color-sim-border);
+    box-shadow: var(--shadow-1);
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .sim-detail-card.is-highlighted {
+    border-color: var(--color-mint);
+    box-shadow: var(--shadow-2);
+  }
+
+  .sim-detail-card__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .sim-detail-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background-color: var(--color-mint-tint);
+    color: var(--color-navy);
+    flex-shrink: 0;
+  }
+
+  .sim-detail-card__title {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+
+  .sim-detail-card__sub {
+    display: block;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--color-gray);
+  }
+
+  .sim-big-value {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    line-height: 1.1;
+    font-weight: 800;
+    color: var(--color-navy);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sim-med-value {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--color-navy);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Thermostat stepper */
+  .sim-thermo-readout-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .sim-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sim-step-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-navy);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (max-width: 767px) {
+    .sim-step-btn {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  .sim-step-btn:hover {
+    background-color: var(--color-ice);
+    border-color: var(--color-line);
+  }
+
+  .sim-step-btn--sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  @media (max-width: 767px) {
+    .sim-step-btn--sm {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  /* Native range slider styled with tokens */
+  .sim-slider-wrap {
+    margin-top: auto;
+    padding-top: 16px;
+  }
+
+  .sim-slider-wrap--tight {
+    margin-top: 10px;
+    padding-top: 0;
+  }
+
+  .sim-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(
+      to right,
+      var(--color-mint) 0%,
+      var(--color-mint) var(--range-pct, 50%),
+      var(--color-line) var(--range-pct, 50%),
+      var(--color-line) 100%
+    );
+    cursor: pointer;
+    outline-offset: 6px;
+  }
+
+  .sim-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: var(--color-mint);
+    border: 3px solid var(--color-white);
+    box-shadow: var(--shadow-1);
+    cursor: pointer;
+  }
+
+  .sim-range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: var(--color-mint);
+    border: 3px solid var(--color-white);
+    box-shadow: var(--shadow-1);
+    cursor: pointer;
+  }
+
+  .sim-slider-bounds {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--color-gray);
+  }
+
+  /* AC card controls */
+  .sim-ac-modes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .sim-pill-btn {
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line);
+    background-color: var(--color-white);
+    color: var(--color-navy);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (max-width: 767px) {
+    .sim-pill-btn {
+      min-height: 44px;
+      padding: 8px 16px;
+    }
+  }
+
+  .sim-pill-btn:hover {
+    border-color: var(--color-mint);
+  }
+
+  .sim-pill-btn.is-active {
+    background-color: var(--color-mint);
+    border-color: var(--color-mint);
+    color: var(--color-navy);
+  }
+
+  .sim-ac-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .sim-ac-temp__row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sim-fan-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+  }
+
+  .sim-fan-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 5px;
+  }
+
+  .sim-fan-bar {
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 6px 4px 2px;
+    min-height: 44px;
+    min-width: 18px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+
+  .sim-fan-bar__pill {
+    display: block;
+    width: 7px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-line);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .sim-fan-bar--1 .sim-fan-bar__pill {
+    height: 12px;
+  }
+
+  .sim-fan-bar--2 .sim-fan-bar__pill {
+    height: 19px;
+  }
+
+  .sim-fan-bar--3 .sim-fan-bar__pill {
+    height: 26px;
+  }
+
+  .sim-fan-bar.is-filled .sim-fan-bar__pill {
+    background-color: var(--color-mint);
+  }
+
+  .sim-fan-label {
+    font-size: 11px;
+    color: var(--color-gray);
+  }
+
+  /* Curtain buttons */
+  .sim-curtain-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .sim-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (max-width: 767px) {
+    .sim-action-btn {
+      min-height: 44px;
+    }
+  }
+
+  .sim-action-btn--outline {
+    background-color: var(--color-white);
+    color: var(--color-navy);
+    border: 1.5px solid var(--color-navy);
+  }
+
+  .sim-action-btn--outline:hover {
+    background-color: var(--color-ice);
+  }
+
+  .sim-action-btn--mint {
+    background-color: var(--color-mint);
+    color: var(--color-navy);
+    border: 1.5px solid var(--color-mint);
+  }
+
+  .sim-action-btn--mint:hover {
+    background-color: var(--color-mint-hover);
+    border-color: var(--color-mint-hover);
+  }
+
+  /* Washer select & bottom */
+  .sim-select-wrap {
+    position: relative;
+    margin-top: 6px;
+  }
+
+  .sim-select {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 36px 8px 12px;
+    border-radius: var(--radius-input);
+    border: 1px solid var(--color-line);
+    background-color: var(--color-white);
+    color: var(--color-navy);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .sim-select__chevron {
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-gray);
+    pointer-events: none;
+  }
+
+  .sim-washer-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 14px;
+  }
+
+  .sim-washer-bottom .sim-action-btn {
+    min-width: 96px;
+  }
+
+  /* ---- 5. CTA Band (matches web-deneme.jpg) ---- */
+  .sim-cta-section {
+    margin-top: 32px;
+  }
+
+  .sim-cta-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 32px 24px;
+    border-radius: var(--radius-card-lg);
+    background:
+      radial-gradient(38% 130% at 96% 85%, rgba(255, 181, 71, 0.36) 0%, rgba(255, 181, 71, 0) 72%),
+      linear-gradient(115deg, var(--color-sim-cta-dark-1) 0%, var(--color-sim-cta-dark-2) 60%, var(--color-sim-cta-dark-3) 100%);
+    color: var(--color-white);
+    box-shadow: var(--shadow-2);
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .sim-cta-card {
+      flex-direction: row;
+      align-items: center;
+      padding: 38px 44px;
+    }
+  }
+
+  .sim-cta-card__title {
+    color: var(--color-white);
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+    line-height: 1.2;
+  }
+
+  .sim-cta-card__sub {
+    margin-top: 6px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: var(--text-sm);
+  }
+
+  .sim-cta-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .sim-cta-btn--white {
+    background-color: var(--color-white);
+    color: var(--color-navy);
+    border-color: var(--color-white);
+  }
+
+  .sim-cta-btn--white:hover {
+    background-color: var(--color-ice);
+    border-color: var(--color-ice);
+  }
+
+  /* ---- Toast Stack ---- */
+  .sim-toast-stack {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: min(340px, calc(100vw - 32px));
+    pointer-events: none;
+  }
+
+  .sim-toast-stack :global(.sim-toast) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background-color: var(--color-navy);
+    color: var(--color-white);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    box-shadow: var(--shadow-2);
+    pointer-events: auto;
+    border-left: 4px solid var(--color-mint);
+    animation: sim-toast-in var(--dur-mid) var(--ease-out);
+  }
+
+  .sim-toast-stack :global(.sim-toast--warn) {
+    border-left-color: var(--color-amber);
+  }
+
+  @keyframes sim-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sim-switch,
+    .sim-switch__knob,
+    .sim-scenario-chip,
+    .sim-daynight__btn,
+    .sim-device-row,
+    .sim-device-row__icon,
+    .sim-detail-card,
+    .sim-pill-btn,
+    .sim-action-btn,
+    .sim-step-btn,
+    .sim-fan-bar__pill {
+      transition-duration: 0.01ms !important;
+    }
+
+    .sim-toast-stack :global(.sim-toast) {
+      animation: none !important;
+    }
+  }
+</style>
