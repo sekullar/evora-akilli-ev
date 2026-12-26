@@ -637,6 +637,15 @@ const jsonLd = [
   }
 
   /* 2. FEATURES SECTION */
+  /* Below-the-fold sections skip style/layout/paint until they approach the viewport. */
+  .features-section,
+  .steps-section,
+  .app-section,
+  .testimonials-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 720px;
+  }
+
   .features-section {
     padding-block: 64px 72px;
     background-color: var(--color-white);
