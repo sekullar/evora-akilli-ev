@@ -9,7 +9,7 @@
 
 - **Çatı:** [Astro 5](https://astro.build/) (`output: 'static'`) + TypeScript (strict)
 - **Stil:** UI çerçevesi ve Tailwind kullanılmadan saf CSS, tek merkezli tasarım değişkenleri (`src/styles/tokens.css`) ve bileşen kapsamlı stiller
-- **Etkileşim:** Küçük, bağımsız vanilla JS `<script>` adacıkları (hero ışık anahtarı, masaüstü açılır menü, mobil çekmece menü, kategori filtresi, renk/varyant seçici, iletişim formu doğrulaması, kaydırma animasyonları, demo bildirimleri)
+- **Etkileşim:** Küçük, bağımsız vanilla JS `<script>` adacıkları (hero ışık anahtarı, etkileşimli akıllı ev oda simülasyonu `/deneme/`, masaüstü açılır menü, mobil çekmece menü, kategori filtresi, renk/varyant seçici, iletişim formu doğrulaması, kaydırma animasyonları, demo bildirimleri)
 - **Görsel Optimizasyonu:** `astro:assets` + `sharp` (AVIF, WebP ve JPEG kaynak kümeleri, sabit en-boy oranları, LCP önceliklendirme)
 - **Fontlar:** `@fontsource-variable/plus-jakarta-sans` ve `@fontsource-variable/inter` (yerel barındırma, `latin` + `latin-ext` Türkçe karakter desteği, `font-display: swap`, iki kritik `.woff2` dosyası için `preload`)
 - **SEO & GEO:** `@astrojs/sitemap` (eşleştirilmiş `tr` / `en` / `x-default` `hreflang` bağlantıları), kanonik URL’ler, Open Graph / Twitter kartları, JSON-LD (`Organization`, `WebSite`, `BreadcrumbList`, `Product`, `FAQPage`, `ContactPage`), `robots.txt` ve `llms.txt`
@@ -41,14 +41,15 @@ evora-web/
 │  ├─ generate-og.mjs      # hero_aile.jpg + logo ile og-image.jpg üretici
 │  └─ qa.mjs               # Otomatik ekran görüntüsü, taşma, etkileşim ve Lighthouse QA betiği
 ├─ src/
-│  ├─ assets/              # Projeye kopyalanmış fotoğraflar ve Lucide SVG ikonları
-│  ├─ components/          # Header, Footer, LangSwitch, LightSwitchCard, PhoneMock, ProductCard, FaqAccordion, Seo, JsonLd vb.
+│  ├─ assets/              # Projeye kopyalanmış fotoğraflar, room.svg, hotspots.json ve Lucide SVG ikonları
+│  ├─ components/          # Header, Footer, LangSwitch, LightSwitchCard, PhoneMock, ProductCard, SimRoom, FaqAccordion, Seo, JsonLd vb.
 │  ├─ data/                # products.ts (5 ürün verisi), iconTypes.ts
 │  ├─ i18n/                # routes.ts (rota eşleştirme tablosu), tr.ts, en.ts, index.ts
 │  ├─ layouts/             # BaseLayout.astro
 │  ├─ pages/               # İnce TR (/), EN (/en/) ve 404.astro yönlendirme dosyaları
+│  ├─ scripts/             # simulation.ts (yalnızca simülasyon sayfasında yüklenen etkileşim mantığı)
 │  ├─ styles/              # tokens.css, global.css
-│  └─ views/               # Sayfa bazlı paylaşılan görünümler (HomeView, ProductsView, ProductDetailView, HowItWorksView, ContactView)
+│  └─ views/               # Sayfa bazlı paylaşılan görünümler (HomeView, ProductsView, ProductDetailView, HowItWorksView, SimulationView, ContactView)
 ├─ astro.config.mjs        # SITE_URL tek kaynak sabiti ve i18n sitemap yapılandırması
 ├─ PROGRESS.md             # Aşama aşama ilerleme kaydı
 └─ RAPOR_AGY.md            # Uygulama ve doğrulama raporu
@@ -56,8 +57,8 @@ evora-web/
 
 ## Çok Dilli Yapı (i18n)
 
-- **Türkçe (varsayılan):** Kök dizin (`/`, `/urunler/`, `/urunler/<slug>/`, `/nasil-calisir/`, `/iletisim/`)
-- **İngilizce:** `/en/` öneki (`/en/`, `/en/products/`, `/en/products/<slug>/`, `/en/how-it-works/`, `/en/contact/`)
+- **Türkçe (varsayılan):** Kök dizin (`/`, `/urunler/`, `/urunler/<slug>/`, `/nasil-calisir/`, `/deneme/`, `/iletisim/`)
+- **İngilizce:** `/en/` öneki (`/en/`, `/en/products/`, `/en/products/<slug>/`, `/en/how-it-works/`, `/en/try/`, `/en/contact/`)
 - **404 Sayfası:** İki dilli tek sayfa (`/404.html`), etkileşimli ampul anahtarıyla.
 - **Rota Eşleştirme:** `TR | EN` dil anahtarı metin değiştirme yerine `src/i18n/routes.ts` tablosunu kullanır; kullanıcıyı diğer dildeki birebir karşılık gelen sayfaya yönlendirir.
 - **Dil Tercihi:** Kullanıcı dil anahtarına tıkladığında tercih `localStorage` (`evora_lang`) üzerinde saklanır; SEO’ya zarar verecek otomatik yönlendirme yapılmaz.
@@ -83,9 +84,10 @@ Site, onaylı Photoshop tasarım belgelerinden üretilmiştir:
 
 | Sayfa | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Ana Sayfa (`/`) | **99** | **100** | **100** | **100** | 1805 ms | 0 | 0 ms |
-| Ürünler (`/urunler/`) | **100** | **100** | **100** | **100** | 1054 ms | 0 | 0 ms |
-| Nasıl Çalışır (`/nasil-calisir/`) | **100** | **100** | **100** | **100** | 1206 ms | 0 | 0 ms |
+| Ana Sayfa (`/`) | **99** | **100** | **100** | **100** | 1807 ms | 0 | 5 ms |
+| Ürünler (`/urunler/`) | **99** | **100** | **100** | **100** | 1056 ms | 0 | 95 ms |
+| Evini Dene (`/deneme/`) | **98** | **100** | **100** | **100** | 1658 ms | 0 | 142 ms |
+| Try It (`/en/try/`) | **98** | **100** | **100** | **100** | 1656 ms | 0 | 104 ms |
 
 ## Yayınlama (Deploy) Notları
 
